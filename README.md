@@ -14,20 +14,45 @@
 | :---: | :---: | :---: |
 | Синие горы | Кит на закате | Под водой |
 
-## Скачать
+## Скачать 1.1.0
 
 Выберите один файл для своей системы. В приложения уже включены все необходимые компоненты интерфейса. Загрузка архива с обоями не требуется.
 
 | Система | Загрузка | Запуск |
 | --- | --- | --- |
-| Windows 10 и 11, x64 | [EXE](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.0.0/All-Wallpeper-Windows-x64.exe) | Запустите скачанный файл. Это портативная версия без отдельного установщика. |
-| Android 8.0 и новее | [APK](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.0.0/All-Wallpeper-Android.apk) | Откройте APK на телефоне и подтвердите установку. |
-| Linux x86_64 | [AppImage](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.0.0/All-Wallpeper-Linux-x86_64.AppImage) | В свойствах файла разрешите его запуск как программы и откройте двойным щелчком. |
-| Ubuntu и Debian, amd64 | [DEB](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.0.0/All-Wallpeper-Linux-amd64.deb) | Откройте пакет в менеджере приложений. После установки найдите All Wallpeper в меню. |
+| Windows 10 и 11, x64 | [EXE](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.1.0/All-Wallpeper-Windows-x64.exe) | Запустите скачанный файл. Это портативная версия без отдельного установщика. |
+| Android 8.0 и новее | [APK](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.1.0/All-Wallpeper-Android.apk) | Скачайте APK на телефон. При переходе с 1.0.0 сначала прочитайте примечание ниже. |
+| Linux x86_64 | [AppImage](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.1.0/All-Wallpeper-Linux-x86_64.AppImage) | В свойствах файла разрешите его запуск как программы и откройте двойным щелчком. |
+| Ubuntu и Debian, amd64 | [DEB](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.1.0/All-Wallpeper-Linux-amd64.deb) | Откройте пакет в менеджере приложений. После установки найдите All Wallpeper в меню. |
 
-[Контрольные суммы SHA-256](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.0.0/SHA256SUMS.txt) · [Сборки и проверки](https://github.com/skrepka56/all-wallpeper-app/actions/workflows/native.yml)
+[Контрольные суммы SHA-256](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.1.0/SHA256SUMS.txt) · [Сборки и проверки](https://github.com/skrepka56/all-wallpeper-app/actions/workflows/native.yml)
 
-Файл для Windows без подписи Authenticode. APK подписан ключом выпуска 1.0.0. При переходе на сборку с другой подписью Android потребует удалить прежнюю версию. Это может очистить избранное.
+**Android.** Начиная с 1.1.0 у приложения постоянная подпись и идентификатор `app.allwallpeper.gallery`. Новая версия устанавливается рядом с 1.0.0. Избранное автоматически не переносится, поэтому сохраните нужные обои в новой версии перед удалением старой. Для телефона выбирайте APK. Файл AAB предназначен для разработчиков.
+
+**Windows.** В этой версии у EXE нет подписи издателя Authenticode. Браузер или SmartScreen могут показать предупреждение при скачивании и запуске. Если защита сообщает об угрозе, оставьте её включённой и не запускайте файл.
+
+## Проверка загрузки
+
+Релиз проходит проверку ClamAV на GitHub Actions. Каждому из пяти пакетов и файлу SHA256SUMS.txt соответствует подпись OpenPGP с расширением `.asc`. Для проверки скачайте нужный пакет, его подпись и [открытый ключ](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.1.0/All-Wallpeper-public.asc). Сверьте отпечаток ключа перед проверкой подписи.
+
+- Отпечаток OpenPGP — `E03B05FAC12174E349948CAEC922C4B4C687ADC5`.
+- SHA-256 сертификата Android — `fcbe47bd991120042a5cb0725f4efd0c5b5d7450a42145eeee4d5fe0231ae332`.
+
+В Linux перейдите в папку с загрузками. Первая команда выводит отпечаток. Выполните следующие две команды, только если он совпал с опубликованным.
+
+```sh
+gpg --show-keys --fingerprint All-Wallpeper-public.asc
+gpg --import All-Wallpeper-public.asc
+gpg --verify All-Wallpeper-Linux-x86_64.AppImage.asc All-Wallpeper-Linux-x86_64.AppImage
+```
+
+Для Windows сравните результат команды PowerShell с опубликованной суммой SHA-256 для EXE.
+
+```powershell
+Get-FileHash -Algorithm SHA256 .\All-Wallpeper-Windows-x64.exe
+```
+
+Если отпечаток или контрольная сумма не совпадают либо проверка подписи завершается ошибкой, не используйте этот файл. [Как устроена подпись и сборка](./native/SECURITY.md).
 
 ## Как установить обои
 
@@ -58,4 +83,4 @@ chmod +x All-Wallpeper-Linux-x86_64.AppImage
 
 [Приложение для компьютера](./native/desktop) использует Python и Qt. [Приложение для Android](./native/android) написано на Java и использует системный WallpaperManager. [Каталог](./native/catalog.json) содержит пути, размеры файлов и идентификаторы папок. Сборка и тесты описаны в [GitHub Actions](./.github/workflows/native.yml).
 
-Предыдущая [браузерная версия 0.1.0](https://github.com/skrepka56/all-wallpeper-app/releases/tag/v0.1.0) доступна отдельно. Условия использования обоев указаны в [исходных проектах](https://github.com/skrepka56/all-wallpeper#все-источники).
+Для [браузерной версии](./index.html) скачайте файл index.html. В ней избранное хранится локально и отдельно от прежней версии. Условия использования обоев указаны в [исходных проектах](https://github.com/skrepka56/all-wallpeper#все-источники).
