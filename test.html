@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка галереи · All Wallpeper</title>
+<style>
+body{font:16px/1.6 system-ui,sans-serif;background:#101214;color:white;margin:24px}h1{font-size:24px}a{color:#b9f3ca}strong{display:block;color:#b9f3ca}
+section{display:inline-block;vertical-align:top;margin:0 14px 14px 0}iframe{margin:15px 0;border:1px solid #48515d;border-radius:12px;background:#151a20}
+.error{color:#ffad94}
+</style>
+<h1>Проверка галереи</h1>
+<p>Три размера экрана. Проверка без скачивания обоев и изменения избранного. <a href="./">К галерее</a></p>
+<main></main>
+<script>
+'use strict';
+async function check(w,h) {
+  const section = document.createElement('section');
+  const result = document.createElement('strong');
+  const view = document.createElement('iframe');
+  const info = w+' × '+h;
+  result.textContent=info+' · Проверка…';
+  view.width=w;
+  view.height=h;
+  view.title='Галерея '+info;
+  section.append(result,view);
+  document.querySelector('main').append(section);
+  const verify=(test,reason)=>{if(!test) throw Error(reason)};
+  const pause=()=>new Promise(resolve=>setTimeout(resolve,150));
+  view.onload=async()=>{
+    try {
+      const doc=view.contentDocument;
+      const by=id=>doc.getElementById(id);
+      let limit=100;
+      while(limit-- && (!by('cover').naturalWidth || by('status').textContent.includes('Проверяем')))await pause();
+      verify(by('cover').naturalWidth,'не загрузилась обложка');
+      verify(by('pack').options.length>1,'нет коллекций');
+      verify(doc.querySelectorAll('.tile').length===12,'проверьте стартовую подборку');
+      const fits=()=>verify(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'есть горизонтальная прокрутка');
+      fits();
+      const old=by('title').textContent;
+      by('next').click();
+      verify(by('title').textContent!==old,'не переключается слайд');
+      by('prev').click();
+      by('inspect').click();
+      verify(by('viewer').open,'превью не открылось');
+      for (const mode of ['phone','pc']) {
+        by('crop').value=mode;
+        by('crop').dispatchEvent(new Event('change'));
+        verify(by('stage').classList.contains(mode),'не работает примерка');
+        verify(by('viewer').scrollWidth<=by('viewer').clientWidth,'превью выходит за границы');
+      }
+      by('close').click();
+      by('query').value='wheazzy-blue_mountains';
+      by('query').dispatchEvent(new Event('input'));
+      verify(doc.querySelectorAll('.tile').length===1,'поиск не выделил один файл');
+      by('query').value='';
+      by('query').dispatchEvent(new Event('input'));
+      fits();
+      if(by('status').classList.contains('error'))throw Error('открыта резервная копия списка');
+      result.textContent=info+' · Пройдено · '+(by('pack').options.length-1)+' коллекций';
+    } catch(e) {
+      result.textContent=info+' · '+e.message;
+      result.classList.add('error');
+    }
+  };
+  view.src='./index.html';
+}
+check(390,844);check(320,740);check(1280,830);
+</script>
+</html>
