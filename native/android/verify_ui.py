@@ -41,15 +41,25 @@ def find(*labels, tap=True):
     raise AssertionError((labels,seen))
 
 def wallpaper():
-    return [line.strip() for line in adb('dumpsys','wallpaper').splitlines() if 'wallpaperid' in line.casefold() or 'mwallpaperid' in line.casefold()]
+    return [line.strip() for line in adb('dumpsys','wallpaper').splitlines()
+            if re.search(r'(?i)wallpaperid|mid=|wallpaperdata\{|mwallpaperfile|mcropfile|lastwallpaperid',line)][:8]
 
 find('Синие горы','Открыть Синие горы')
 find('Установить обои')
 find('Главный экран')
-before = wallpaper()
+print("System before", wallpaper(),flush=True)
 find('Установить','android:id/button1')
-time.sleep(3)
-after = wallpaper()
-if not after or after == before:
-    find('Обои установлены',tap=False)
-print('PASS Android wallpaper set:',before,'->',after,flush=True)
+# Read the numeric system result, independent of any UI activity restarts.
+for i in range(30):
+    log = adb('logcat','-d','-s','AllWallpeper:I')
+    match = re.search(r'Wallpaper IDs (-?\d+) (-?\d+) (-?\d+)',log)
+    if match:
+        previous, returned, actual = map(int,match.groups())
+        print('System after',wallpaper(),flush=True)
+        assert returned > 0 and actual == returned and actual != previous, match.groups()
+        print('PASS WallpaperManager changed the home wallpaper:',previous,'->',actual,flush=True)
+        break
+    time.sleep(1)
+else:
+    print('System after',wallpaper(),flush=True)
+    raise AssertionError([n.get('text') for n in screen() if n.get('text')])

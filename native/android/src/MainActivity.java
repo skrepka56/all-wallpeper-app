@@ -508,8 +508,15 @@ public final class MainActivity extends Activity {
         apply.setText("Установка…");
         full.submit(() -> {
             try {
+                int screenFlag = flags == WallpaperManager.FLAG_LOCK
+                    ? WallpaperManager.FLAG_LOCK : WallpaperManager.FLAG_SYSTEM;
+                int previous = service.getWallpaperId(screenFlag);
                 int changed = service.setBitmap(b, crop, false, flags);
-                if (changed == 0) throw new IOException("Система не приняла обои.");
+                if (changed <= 0) throw new IOException("Система не приняла обои.");
+                // Refreshing the system palette can recreate the activity and clear the status label.
+                // Report only the system wallpaper numbers, never a file name or image.
+                int actual = service.getWallpaperId(screenFlag);
+                android.util.Log.i("AllWallpeper", "Wallpaper IDs " + previous + " " + changed + " " + actual);
                 ui(() -> { dialog.dismiss(); status.setText("Обои установлены"); toast("Обои установлены"); });
             } catch (IOException | RuntimeException | OutOfMemoryError ex) {
                 ui(() -> {
