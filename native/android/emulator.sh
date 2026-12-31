@@ -3,33 +3,50 @@
 set -euo pipefail
 test "${GITHUB_ACTIONS:-}" = true
 export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-img='system-images;android-35;google_apis;x86_64'
+img='system-images;android-35;default;x86_64'
+sdkmanager --list > /tmp/android-packages.log
+if ! grep -Fq "$img" /tmp/android-packages.log; then img='system-images;android-35;google_apis;x86_64'; fi
+echo "Installing $img"
 sdkmanager "$img" "emulator" "platform-tools" > /tmp/sdk.log
 if [[ ! -w /dev/kvm ]]; then
-  echo 'Hosted runner does not provide KVM access'
-  exit 1
+    echo 'Hosted runner does not provide KVM access'
+    exit 1
 fi
-echo no | avdmanager create avd -n wallpaper_test -k "$img" --device pixel_5 --force
-emulator -avd wallpaper_test -port 5562 -no-window -no-boot-anim -gpu swiftshader_indirect   -no-snapshot -no-audio -no-metrics -cores 2 -memory 2560 -camera-back none -camera-front none >/tmp/wall-avd.log 2>&1 &
-pid=$!
+avdmanager create avd -n wallpaper_test -k "$img" --device pixel_5 --force <<< no
+config="$HOME/.android/avd/wallpaper_test.avd/config.ini"
+if [[ -e "$config" ]]; then
+  sed -i -e '/^disk.dataPartition.size/d' -e '/^hw.sdCard/d' -e '/^sdcard.size/d' "$config"
+  echo 'disk.dataPartition.size=1536M' >> "$config"
+  echo 'hw.sdCard=no' >> "$config"
+fi
+df -h "$HOME"
 export ANDROID_SERIAL=emulator-5562
+adb start-server
+emulator -avd wallpaper_test -port 5562 -no-window -no-boot-anim -gpu swiftshader \
+  -no-snapshot -noaudio -no-metrics -cores 2 -memory 2560 -camera-back none -camera-front none \
+  > >(tee /tmp/wall-avd.log) 2>&1 &
+pid=$!
 cleanup(){
-    adb logcat -d -t 180 -s AndroidRuntime:E WallpaperManager:W || true
-    tail -30 /tmp/wall-avd.log || true
-    adb emu kill || true
+    timeout 6s adb logcat -d -t 200 -s AndroidRuntime:E WallpaperManager:W || true
+    timeout 5s adb emu kill || true
+    kill "$pid" 2>/dev/null || true
 }
 trap cleanup EXIT
-timeout 100 adb wait-for-device
-for i in {1..80}; do
+booted=''
+for i in {1..62}; do
     kill -0 "$pid"
-    if [[ $(adb shell getprop sys.boot_completed | tr -d '\r') = 1 ]]; then break; fi
-    sleep 3
+    if [[ $(timeout 4s adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true) = 1 ]]; then
+        booted=1; break
+    fi
+    if [[ $((i%5)) = 1 ]]; then adb devices; fi
+    sleep 2
 done
+test "$booted" = 1
 test "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" = 1
 adb shell input keyevent 82
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
-adb install dist/All-Wallpeper-Android.apk
-adb shell am start -W -n io.github.skrepka56.wallpeper/.MainActivity
+timeout 70s adb install dist/All-Wallpeper-Android.apk
+timeout 35s adb shell am start -W -n io.github.skrepka56.wallpeper/.MainActivity
 python3 native/android/verify_ui.py
