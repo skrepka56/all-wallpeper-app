@@ -12,7 +12,7 @@ concurrency:
 jobs:
   ios:
     if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -26,4 +26,30 @@ jobs:
           path: dist/All-Wallpeper-iOS-*.zip
           if-no-files-found: error
           compression-level: 0
+          retention-days: 14
+      - name: Check launch on a preinstalled iPhone simulator
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next((v["udid"] for k in sorted(d,reverse=True) if ".iOS-" in k for v in d[k] if v["name"].startswith("iPhone") and v.get("isAvailable")),""))')
+          if [[ -z "$device" ]]; then
+            echo "::warning::No iPhone runtime installed on this runner. Compile only."
+            exit 0
+          fi
+          ditto -x -k dist/All-Wallpeper-iOS-Simulator.zip "$RUNNER_TEMP/smoke"
+          app="$RUNNER_TEMP/smoke/AllWallpeper.app"
+          lipo -archs "$app/AllWallpeper"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          xcrun simctl launch "$device" app.allwallpeper.gallery
+          sleep 12
+          xcrun simctl spawn "$device" launchctl list | grep -F app.allwallpeper.gallery
+          xcrun simctl io "$device" screenshot dist/iPhone.png
+          xcrun simctl terminate "$device" app.allwallpeper.gallery
+          echo "PASS iPhone simulator launch"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: previews-iOS
+          path: dist/iPhone.png
+          if-no-files-found: warn
           retention-days: 14
