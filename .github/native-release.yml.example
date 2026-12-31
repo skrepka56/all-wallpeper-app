@@ -1,0 +1,188 @@
+name: Native apps
+on:
+  push:
+    branches: [main]
+    paths: ['native/**', '.github/workflows/native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  desktop:
+    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: bash native/linux-deps.sh
+      - name: Build and launch the packaged application
+        run: |
+          python -m pip install --only-binary=:all: -r native/desktop/requirements.txt
+          python native/desktop/test_install.py
+          python native/desktop/pack.py
+      - name: Test DEB and AppImage
+        if: runner.os == 'Linux'
+        run: bash native/package-linux.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: final-${{ runner.os }}
+          path: |
+            dist/*.exe
+            dist/*.deb
+            dist/*.AppImage
+          if-no-files-found: error
+          compression-level: 0
+  build-android:
+    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build APK and validate Android App Bundle
+        run: |
+          if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          bash native/android/build.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unsigned-android
+          path: |
+            dist/*.apk
+            dist/*.aab
+          if-no-files-found: error
+          retention-days: 1
+  sign-android:
+    needs: build-android
+    environment: release-signing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: unsigned-android
+          path: dist
+      - name: Check signing tools
+        run: |
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          /usr/bin/python3 -c 'import cryptography'
+      - name: Sign APK and AAB and verify both signers
+        env:
+          ANDROID_KEY_B64: ${{ secrets.ANDROID_KEY_B64 }}
+        run: bash native/android/sign.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: final-Android
+          path: |
+            dist/*.apk
+            dist/*.aab
+          if-no-files-found: error
+  emulator:
+    needs: sign-android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: final-Android
+          path: dist
+      - name: Install signed APK and set wallpaper in Android emulator
+        run: |
+          if [ -e /dev/kvm ] && [ ! -w /dev/kvm ]; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
+          bash native/android/emulator.sh
+  scan:
+    needs: [desktop, sign-android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install ClamAV and refresh definitions before fetching packages
+        run: bash native/scan.sh prepare
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          pattern: final-*
+          path: packages
+          merge-multiple: true
+      - name: Scan five packages locally and record SHA-256
+        run: bash native/scan.sh scan
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: scanned
+          path: packages/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+  sign-release:
+    needs: [scan, emulator]
+    environment: release-signing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install OpenPGP dependencies
+        run: |
+          sudo apt-get -q -o Acquire::Retries=3 update
+          sudo apt-get install -y --no-install-recommends libbcpg-java libbcprov-java libbcutil-java
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: scanned
+          path: packages
+      - name: Sign the checked files and verify every detached signature
+        env:
+          RELEASE_KEY_B64: ${{ secrets.RELEASE_KEY_B64 }}
+        run: bash native/sign-release.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed-release
+          path: packages/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
+    needs: sign-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: signed-release
+          path: packages
+      - name: Verify all signatures again and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash native/release.sh
