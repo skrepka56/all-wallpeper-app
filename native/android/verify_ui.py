@@ -23,10 +23,20 @@ def capture(name):
     # Public wallpapers on the dedicated disposable CI emulator only.
     root = Path('screenshots')
     root.mkdir(exist_ok=True)
-    for _ in range(5):
-        if not any(n.get("text", "").startswith("Загрузка") for n in screen()):
+    deadline = time.monotonic() + 52
+    while time.monotonic() < deadline:
+        nodes = screen()
+        photos = [n for n in nodes if n.get('content-desc', '').startswith('Открыть ')]
+        missing = [n.get('text', '') for n in nodes if
+                   n.get('text', '').startswith(('Открыть фото', 'Загрузка'))]
+        if len(photos) >= (12 if name == 'gallery' else 7) and not missing:
+            print('PASS loaded previews', name, len(photos), flush=True)
             break
         time.sleep(1)
+    else:
+        (root / f'{name}-failed.png').write_bytes(sp.check_output(['adb','exec-out','screencap','-p'],timeout=30))
+        print(adb('logcat','-d','-s','AllWallpeper:I'), flush=True)
+        raise AssertionError((name, len(photos), missing, [n.get('content-desc') for n in nodes if n.get('content-desc')]))
     data = sp.check_output(['adb', 'exec-out', 'screencap', '-p'], timeout=30)
     assert data.startswith(b'\x89PNG\r\n\x1a\n')
     (root / f'{name}.png').write_bytes(data)

@@ -18,6 +18,11 @@ timeout 65s adb install "$prev/app.apk"
 timeout 30s adb shell am start -W -n app.allwallpeper.gallery/.MainActivity
 adb shell dumpsys package app.allwallpeper.gallery > "$prev/old"
 grep -F 'versionName=1.1.0' "$prev/old"
+curl -fLsS --proto '=https' --proto-redir '=https' --retry 3 --max-time 75 \
+    https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.2.0/All-Wallpeper-Android.apk \
+    -o "$prev/v120.apk"
+echo "4f3a82b4fad829cc80d2769b3079c3fd6c5b9c562c554af7cf3cd57322b3759d  $prev/v120.apk" | sha256sum --check --strict
+timeout 70s adb install -r "$prev/v120.apk"
 timeout 70s adb install -r dist/All-Wallpeper-Android.apk
 adb shell dumpsys package app.allwallpeper.gallery > "$prev/new"
 grep -F "versionName=$(sed 's/^v//' native/release.txt)" "$prev/new"

@@ -43,6 +43,15 @@ final class Catalog {
         boolean partial;
     }
 
+    static boolean temporary(Exception e) {
+        return e instanceof java.net.UnknownHostException || e instanceof java.net.SocketException
+            || e instanceof java.net.SocketTimeoutException || e instanceof EOFException
+            || e instanceof java.net.NoRouteToHostException || e instanceof TransientHttpFailure;
+    }
+    private static final class TransientHttpFailure extends IOException {
+        TransientHttpFailure(int status) { super("GitHub временно недоступен (" + status + ")."); }
+    }
+
     private static HttpURLConnection open(String address) throws IOException {
         if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
         HttpURLConnection c = (HttpURLConnection)new URL(address).openConnection();
@@ -53,6 +62,7 @@ final class Catalog {
             int status = c.getResponseCode();
             if (status == 403 || status == 429) throw new IOException("GitHub временно ограничил запросы. Повторите позже.");
             if (status == 404) throw new IOException("Файл не найден. Обновите список коллекций.");
+            if (status == 502 || status == 503 || status == 504) throw new TransientHttpFailure(status);
             if (status != 200) throw new IOException("GitHub ответил кодом " + status + ".");
             return c;
         } catch (IOException ex) {

@@ -283,7 +283,8 @@ public final class MainActivity extends Activity {
             }).setNeutralButton("Обновить каталог",(dialog,i) -> reload(true))
             .setNegativeButton("Закрыть",null).show();
     }
-    private void reload(boolean manual) {
+    private void reload(boolean manual) { reload(manual,0); }
+    private void reload(boolean manual, int attempt) {
         if (manual) toast("Обновляем каталог…");
         directory.submit(() -> {
             try {
@@ -300,10 +301,15 @@ public final class MainActivity extends Activity {
                     } else if (!saved && collection.isEmpty()) updateStatus();
                 });
             } catch (Exception ex) {
-                ui(() -> { if (manual) toast(error(ex)); else if (!saved && collection.isEmpty()) {
-                    status.setVisibility(View.VISIBLE);
-                    status.setText("Сохранённый список · " + folders.size() + " коллекций");
-                }});
+                ui(() -> {
+                    if (manual) toast(error(ex));
+                    else if (attempt<3 && Catalog.temporary(ex)) {
+                        grid.postDelayed(() -> {
+                            if (alive()) reload(false,attempt+1);
+                        }, 1800L << attempt);
+                    }
+                    // The bundled collection list still works without an API request.
+                });
             }
         });
     }
@@ -408,8 +414,8 @@ public final class MainActivity extends Activity {
         final FrameLayout box = new FrameLayout(MainActivity.this);
         final ImageView image = new ImageView(MainActivity.this);
         final TextView place = text("", 12, MUTED, false);
-        Photo photo;
         Future<?> task;
+        int generation;
         Card(boolean mini) {
             box.setBackgroundColor(PANEL);
             place.setGravity(Gravity.CENTER);
@@ -420,12 +426,17 @@ public final class MainActivity extends Activity {
             box.addView(image,-1,-1);
             box.setTag(this);
             if (!mini) {
-                int h=Math.max(dp(90),Math.round(grid.getColumnWidth()*1.29f));
+                int w=grid.getColumnWidth();
+                int h=Math.max(dp(90),Math.round(w*1.29f));
+                if (grid.getNumColumns()==3 && grid.getHeight()>w*4) {
+                    // Fit four rows on a phone and avoid a clipped bottom row.
+                    h=Math.min(h,(grid.getHeight()-3*grid.getVerticalSpacing())/4);
+                }
                 box.setLayoutParams(new AbsListView.LayoutParams(-1,h));
             }
         }
         void bind(Photo p) {
-            photo = p;
+            ++generation;
             box.setContentDescription("Открыть " + p.title);
             GradientDrawable border = shape(Color.TRANSPARENT,0);
             if (p.path.equals(selected)) border.setStroke(dp(2),ORANGE);
@@ -439,15 +450,47 @@ public final class MainActivity extends Activity {
                 place.setText("Открыть\n" + p.size());
                 return;
             }
+            box.setContentDescription("Загрузка · " + p.title);
             place.setText("Загрузка…");
+            requestThumbnail(p,generation,0);
+        }
+        void requestThumbnail(Photo p,int ticket,int attempt) {
+            if (ticket!=generation || !alive()) return;
+            Bitmap known=small.get(p.path);
+            if (known!=null) {
+                box.setContentDescription("Открыть " + p.title);
+                image.setImageBitmap(known);
+                place.setText("");
+                return;
+            }
             task = thumbs.submit(() -> {
                 try {
-                    Bitmap thumb = Catalog.image(getCacheDir(), p, true);
+                    Bitmap thumb=Catalog.image(getCacheDir(),p,true);
                     small.put(p.path,thumb);
-                    ui(() -> { if (photo == p) { image.setImageBitmap(thumb); place.setText(""); } });
+                    ui(() -> {
+                        if (ticket==generation) {
+                            box.setContentDescription("Открыть " + p.title);
+                            image.setImageBitmap(thumb);
+                            place.setText("");
+                        }
+                    });
                 } catch (Exception ex) {
-                    if (!Thread.currentThread().isInterrupted())
-                        ui(() -> { if (photo == p && small.get(p.path) == null) place.setText("Открыть фото"); });
+                    if (Thread.currentThread().isInterrupted()) return;
+                    ui(() -> {
+                        if (ticket!=generation) return;
+                        if (attempt==0) android.util.Log.i("AllWallpeper","Thumbnail unavailable: "+ex.getClass().getSimpleName());
+                        if (attempt<4 && Catalog.temporary(ex)) {
+                            // No added network permissions. Stop as soon as the cell
+                            // is recycled, the screen closes or a download succeeds.
+                            box.postDelayed(() -> {
+                                if (box.isAttachedToWindow() && ticket==generation)
+                                    requestThumbnail(p,ticket,attempt+1);
+                            }, 1100L << attempt);
+                        } else {
+                            box.setContentDescription("Без миниатюры · " + p.title);
+                            place.setText("Открыть фото");
+                        }
+                    });
                 }
             });
         }

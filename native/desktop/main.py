@@ -661,7 +661,7 @@ class Gallery(QWidget):
         current = self.selector.currentData()
         self.selector.blockSignals(True)
         self.selector.clear()
-        self.selector.addItem("Подборка", "")
+        self.selector.addItem("Все обои", "")
         for folder in sorted(self.folders, key=lambda f: f["path"].casefold()):
             path = folder["path"]
             self.selector.addItem(path.replace("--", " / ", 1), path)
@@ -1054,7 +1054,7 @@ if __name__ == "__main__":
     live = "--live-test" in sys.argv
     app = QApplication(sys.argv[:1])
     app.setApplicationName("AllWallpeper")
-    app.setApplicationVersion("1.2.0")
+    app.setApplicationVersion("1.2.1")
     app.setStyle("Fusion")
     win = Gallery(offline=check or live)
     win.show()
