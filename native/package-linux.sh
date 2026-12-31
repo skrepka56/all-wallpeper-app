@@ -4,7 +4,7 @@
 set -euo pipefail
 umask 022
 name=all-wallpeper
-version=1.0.0
+version=$(sed -e "s/^v//" native/release.txt)
 bin="$PWD/dist/All-Wallpeper-Linux-x86_64"
 icon="$PWD/native/desktop/icon.png"
 deb="$PWD/dist/All-Wallpeper-Linux-amd64.deb"
@@ -44,10 +44,9 @@ cat > "$pkg/DEBIAN/control" <<CONTROL
 Package: $name
 Version: $version
 Architecture: amd64
-Maintainer: skrepka56 <375444713+skrepka56@users.noreply.github.com>
+Maintainer: All Wallpeper Project
 Section: graphics
 Priority: optional
-Homepage: https://github.com/skrepka56/all-wallpeper-app
 Installed-Size: $(du -sk "$pkg/usr" | cut -f1)
 Depends: ca-certificates, libc6 (>= 2.34), libstdc++6, libgl1, libegl1, libglib2.0-0, libdbus-1-3, libfontconfig1, libx11-xcb1, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-keysyms1, libxcb-image0, libxcb-render-util0, libxcb-randr0, libxcb-shape0, libxcb-xfixes0, libxcb-sync1, libxrender1, libsm6, libice6, libssl3
 Recommends: libglib2.0-bin
@@ -58,6 +57,11 @@ Description: Desktop wallpaper gallery for all-wallpeper
 CONTROL
 dpkg-deb --root-owner-group -Zgzip -z1 --build "$pkg" "$deb"
 dpkg-deb --info "$deb"
+test "$(dpkg-deb -f "$deb" Maintainer)" = "All Wallpeper Project"
+if [[ -n ${GITHUB_REPOSITORY_OWNER:-} ]] && grep -Fi -- "$GITHUB_REPOSITORY_OWNER" "$pkg/DEBIAN/control" "$pkg/$apps/$name.desktop"; then
+    echo 'Unexpected owner name in Linux package metadata'
+    exit 1
+fi
 dpkg-deb --extract "$deb" "$work/installed"
 cmp "$bin" "$work/installed/usr/bin/$name"
 

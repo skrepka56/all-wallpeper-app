@@ -11,6 +11,8 @@ cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
        "--onefile", "--windowed", "--noupx", "--name", target,
        "--add-data", "native/catalog.json:.", "--add-data", "native/desktop/icon.png:.",
        "--icon", str(base / ("icon.ico" if win else "icon.png"))]
+if win:
+    cmd.extend(["--version-file", str(base / "version.txt")])
 # Keep distribution license texts with the runtime.
 for package in ("PySide6-Essentials", "shiboken6", "PyInstaller"):
     dist = distribution(package)
@@ -20,6 +22,7 @@ for package in ("PySide6-Essentials", "shiboken6", "PyInstaller"):
 cmd.append(str(base / "main.py"))
 subprocess.run(cmd, check=True)
 binary = Path("dist") / (target + (".exe" if win else ""))
+subprocess.run([sys.executable, "native/check-identity.py", str(binary)], check=True)
 for mode in ("--smoke-test", "--live-test"):
     runner = [] if win else ["xvfb-run", "-a"]
     print(f"Running {binary} {mode}", flush=True)

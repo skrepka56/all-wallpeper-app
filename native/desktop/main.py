@@ -1,4 +1,4 @@
-"""Native gallery for the public skrepka56/all-wallpeper repository."""
+"""All Wallpeper desktop gallery."""
 from __future__ import annotations
 
 import hashlib
@@ -370,7 +370,7 @@ class Gallery(QWidget):
         if self.offline and kind != "probe":
             return
         request = QNetworkRequest(QUrl(url))
-        request.setRawHeader(b"User-Agent", b"AllWallpeper/1.0")
+        request.setRawHeader(b"User-Agent", b"AllWallpeper/1.1")
         request.setTransferTimeout(30000)
         if kind == "image":
             request.setAttribute(QNetworkRequest.Attribute.CacheLoadControlAttribute,
@@ -719,6 +719,7 @@ if __name__ == "__main__":
     live = "--live-test" in sys.argv
     app = QApplication(sys.argv[:1])
     app.setApplicationName("AllWallpeper")
+    app.setApplicationVersion("1.1.0")
     app.setStyle("Fusion")
     win = Gallery(offline=check or live)
     win.show()

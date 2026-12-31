@@ -44,7 +44,23 @@ def wallpaper():
     return [line.strip() for line in adb('dumpsys','wallpaper').splitlines()
             if re.search(r'(?i)wallpaperid|mid=|wallpaperdata\{|mwallpaperfile|mcropfile|lastwallpaperid',line)][:8]
 
-find('Синие горы','Открыть Синие горы')
+def open_preview():
+    # On a cold AVD the first tap can be lost while the grid is laid out.
+    # Only retry the gallery action, never the confirmation or wallpaper change.
+    for attempt in range(3):
+        find('Открыть Синие горы', 'Синие горы')
+        for _ in range(3):
+            time.sleep(1)
+            nodes = screen()
+            if any(n.get('content-desc') == 'Назад' or n.get('text') in
+                   ('Установить обои', 'Попробовать снова') for n in nodes):
+                return
+        if not any(n.get('text') == 'Синие горы' for n in nodes):
+            raise AssertionError('Gallery and preview both missing')
+        print('Still on gallery after tap', attempt + 1, flush=True)
+    raise AssertionError('Wallpaper card did not open')
+
+open_preview()
 find('Установить обои')
 find('Главный экран')
 print("System before", wallpaper(),flush=True)
