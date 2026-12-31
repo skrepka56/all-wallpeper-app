@@ -41,11 +41,7 @@ cp "$BUILD/dex/classes.dex" "$MODULE/dex/"
 )
 
 version=1.18.2
-digest=$(curl --proto '=https' -fsSL --retry 3 --max-time 60 \
-    "https://api.github.com/repos/google/bundletool/releases/tags/$version" |
-    jq -er --arg name "bundletool-all-$version.jar" '.assets[] | select(.name == $name) | .digest | sub("^sha256:";"")')
-[[ "$digest" =~ ^[0-9a-f]{64}$ ]]
-echo "bundletool $version SHA256 $digest"
+digest='378b5434cd1378bef6b2bc527b8c7f0ff2584b273830335bce54d6d0813c8584'
 tool="${BUNDLETOOL_JAR:-$BUILD/bundletool.jar}"
 if [[ -z "${BUNDLETOOL_JAR:-}" ]]; then
     curl --fail --silent --show-error --location --proto '=https' --retry 3 --max-time 180 \

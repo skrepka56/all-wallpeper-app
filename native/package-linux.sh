@@ -4,7 +4,7 @@
 set -euo pipefail
 umask 022
 name=all-wallpeper
-version=1.0.0
+version=$(sed -e "s/^v//" native/release.txt)
 bin="$PWD/dist/All-Wallpeper-Linux-x86_64"
 icon="$PWD/native/desktop/icon.png"
 deb="$PWD/dist/All-Wallpeper-Linux-amd64.deb"

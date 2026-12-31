@@ -719,6 +719,7 @@ if __name__ == "__main__":
     live = "--live-test" in sys.argv
     app = QApplication(sys.argv[:1])
     app.setApplicationName("AllWallpeper")
+    app.setApplicationVersion("1.1.0")
     app.setStyle("Fusion")
     win = Gallery(offline=check or live)
     win.show()

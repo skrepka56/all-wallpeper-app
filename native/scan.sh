@@ -14,6 +14,7 @@ case ${1:-scan} in
     sudo apt-get install -y --no-install-recommends clamav clamav-freshclam
     # Avoid racing the packaged updater and its exclusive log lock.
     sudo systemctl stop clamav-freshclam.service
+    sudo sed -i '/^NotifyClamd/d' /etc/clamav/freshclam.conf
     sudo timeout 240s freshclam --stdout
     clamscan --version
     exit 0
@@ -55,3 +56,5 @@ for f in "${files[@]}"; do
   grep -Fxq -e "$f: OK" -e "$PWD/$f: OK" "$work/log" || fail "No scan result for $f"
 done
 sha256sum -c "$work/checksums"
+# Pass only this exact set of scanned bytes on to signature verification.
+cp "$work/checksums" SHA256SUMS.txt
