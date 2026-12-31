@@ -12,8 +12,17 @@ if [[ ! -w /dev/kvm ]]; then
     echo 'Hosted runner does not provide KVM access'
     exit 1
 fi
-avdmanager create avd -n wallpaper_test -k "$img" --device pixel_5 --force <<< no
-config="$HOME/.android/avd/wallpaper_test.avd/config.ini"
+# Pin both tools to the same directory even on runners with separate SDK/user homes.
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+avd="$ANDROID_AVD_HOME/wallpaper_test.avd"
+avdmanager create avd -n wallpaper_test -k "$img" --device pixel_5 --force --path "$avd" <<< no
+config="$avd/config.ini"
+test -s "$config"
+printf 'avd.ini.encoding=UTF-8\npath=%s\ntarget=android-35\n' "$avd" > "$ANDROID_AVD_HOME/wallpaper_test.ini"
+emulator -list-avds
 if [[ -e "$config" ]]; then
   sed -i -e '/^disk.dataPartition.size/d' -e '/^hw.sdCard/d' -e '/^sdcard.size/d' "$config"
   echo 'disk.dataPartition.size=1536M' >> "$config"
