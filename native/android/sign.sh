@@ -21,6 +21,7 @@ keytool -exportcert -alias wallpeper -keystore "$temp/app.p12" -storepass:env ST
 rm "$temp/app.p12"
 unset STORE_PASS
 expected=$(sha256sum "$temp/android.der" | cut -d' ' -f1)
+[[ "$expected" == "$(cat native/android/cert.sha256)" ]] || { echo "Android release certificate mismatch"; exit 1; }
 "$tool" verify --verbose --print-certs "$apk" | tee "$temp/apk.log"
 grep -F "Signer #1 certificate SHA-256 digest: $expected" "$temp/apk.log"
 grep -E '^Verified using v2 scheme .*: true' "$temp/apk.log"

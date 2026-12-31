@@ -6,7 +6,9 @@ trap 'rm -rf -- "$GNUPGHOME"' EXIT
 cd packages
 files=(All-Wallpeper-Android.apk All-Wallpeper-Android.aab All-Wallpeper-Windows-x64.exe All-Wallpeper-Linux-x86_64.AppImage All-Wallpeper-Linux-amd64.deb)
 gpg --batch --no-options --import All-Wallpeper-public.asc
-gpg --batch --with-colons --fingerprint | grep '^fpr:'
+primary=$(gpg --batch --with-colons --fingerprint | awk -F: '$1=="fpr"{print $10}')
+[[ "$primary" == E03B05FAC12174E349948CAEC922C4B4C687ADC5 ]] || { echo 'Unexpected release fingerprint'; exit 1; }
+echo "Verified OpenPGP fingerprint $primary"
 for f in SHA256SUMS.txt "${files[@]}"; do
   gpg --batch --no-auto-key-retrieve --verify "$f.asc" "$f"
 done

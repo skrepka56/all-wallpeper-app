@@ -2,7 +2,7 @@ name: Native apps
 on:
   push:
     branches: [main]
-    paths: ['native/**', '.github/workflows/native.yml']
+    paths: ['native/**', '!native/ios/**', '.github/workflows/native.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,10 +29,19 @@ jobs:
         if: runner.os == 'Linux'
         run: bash native/linux-deps.sh
       - name: Build and launch the packaged application
+        env:
+          GALLERY_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
         run: |
           python -m pip install --only-binary=:all: -r native/desktop/requirements.txt
           python native/desktop/test_install.py
           python native/desktop/pack.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: previews-${{ runner.os }}
+          path: screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
       - name: Test DEB and AppImage
         if: runner.os == 'Linux'
         run: bash native/package-linux.sh
@@ -117,6 +126,13 @@ jobs:
         run: |
           if [ -e /dev/kvm ] && [ ! -w /dev/kvm ]; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
           bash native/android/emulator.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: previews-Android
+          path: screenshots/*.png
+          if-no-files-found: warn
+          retention-days: 14
   scan:
     needs: [desktop, sign-android]
     runs-on: ubuntu-24.04

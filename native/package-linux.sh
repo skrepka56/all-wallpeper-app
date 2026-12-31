@@ -21,6 +21,8 @@ icons="usr/share/icons/hicolor/512x512/apps"
 
 install -Dm755 "$bin" "$pkg/usr/bin/$name"
 install -Dm644 "$icon" "$pkg/$icons/$name.png"
+install -Dm644 LICENSE "$pkg/usr/share/doc/$name/copyright"
+install -Dm644 THIRD_PARTY.md "$pkg/usr/share/doc/$name/THIRD_PARTY.md"
 install -d "$pkg/$apps" "$pkg/DEBIAN"
 cat > "$pkg/$apps/$name.desktop" <<DESKTOP
 [Desktop Entry]

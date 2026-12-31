@@ -56,6 +56,13 @@ adb shell input keyevent 82
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
-timeout 70s adb install dist/All-Wallpeper-Android.apk
+bash native/android/upgrade-test.sh
 timeout 35s adb shell am start -W -n app.allwallpeper.gallery/.MainActivity
 python3 native/android/verify_ui.py
+# Also test a first install, with no settings from an earlier version.
+timeout 35s adb uninstall app.allwallpeper.gallery
+timeout 70s adb install dist/All-Wallpeper-Android.apk
+timeout 35s adb shell am start -W -n app.allwallpeper.gallery/.MainActivity
+sleep 3
+adb shell pidof app.allwallpeper.gallery
+echo 'PASS: clean installation and launch'

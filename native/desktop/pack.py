@@ -10,9 +10,15 @@ base = Path("native/desktop")
 cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
        "--onefile", "--windowed", "--noupx", "--name", target,
        "--add-data", "native/catalog.json:.", "--add-data", "native/desktop/icon.png:.",
+       "--add-data", "LICENSE:licenses/All-Wallpeper", "--add-data", "THIRD_PARTY.md:licenses/All-Wallpeper",
+       "--add-data", "native/desktop/licenses:licenses/Qt",
        "--icon", str(base / ("icon.ico" if win else "icon.png"))]
 if win:
     cmd.extend(["--version-file", str(base / "version.txt")])
+for license_path in (Path(sys.base_prefix) / "LICENSE.txt", Path(sys.base_prefix) / "lib/python3.12/LICENSE.txt"):
+    if license_path.is_file():
+        cmd.extend(["--add-data", f"{license_path}:licenses/Python"])
+        break
 # Keep distribution license texts with the runtime.
 for package in ("PySide6-Essentials", "shiboken6", "PyInstaller"):
     dist = distribution(package)

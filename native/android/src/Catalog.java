@@ -48,7 +48,7 @@ final class Catalog {
         HttpURLConnection c = (HttpURLConnection)new URL(address).openConnection();
         c.setConnectTimeout(12000);
         c.setReadTimeout(22000);
-        c.setRequestProperty("User-Agent", "All-Wallpeper-Android/1.1");
+        c.setRequestProperty("User-Agent", "All-Wallpeper-Android/1.2");
         try {
             int status = c.getResponseCode();
             if (status == 403 || status == 429) throw new IOException("GitHub временно ограничил запросы. Повторите позже.");

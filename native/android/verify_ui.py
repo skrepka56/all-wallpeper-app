@@ -1,5 +1,7 @@
 """Only runs on the test emulator created for this build."""
+import json
 import os
+from pathlib import Path
 import re
 import subprocess as sp
 import time
@@ -16,6 +18,18 @@ assert adb('getprop','ro.kernel.qemu').strip() == '1'
 def screen():
     adb('uiautomator','dump','/sdcard/screen.xml')
     return list(ET.fromstring(adb('cat','/sdcard/screen.xml')).iter('node'))
+
+def capture(name):
+    # Public wallpapers on the dedicated disposable CI emulator only.
+    root = Path('screenshots')
+    root.mkdir(exist_ok=True)
+    for _ in range(5):
+        if not any(n.get("text", "").startswith("Загрузка") for n in screen()):
+            break
+        time.sleep(1)
+    data = sp.check_output(['adb', 'exec-out', 'screencap', '-p'], timeout=30)
+    assert data.startswith(b'\x89PNG\r\n\x1a\n')
+    (root / f'{name}.png').write_bytes(data)
 
 def find(*labels, tap=True):
     deadline = time.monotonic() + 65
@@ -55,12 +69,29 @@ def open_preview():
             if any(n.get('content-desc') == 'Назад' or n.get('text') in
                    ('Установить обои', 'Попробовать снова') for n in nodes):
                 return
-        if not any(n.get('text') == 'Синие горы' for n in nodes):
+        if not any(n.get('content-desc') == 'Открыть Синие горы' for n in nodes):
             raise AssertionError('Gallery and preview both missing')
         print('Still on gallery after tap', attempt + 1, flush=True)
     raise AssertionError('Wallpaper card did not open')
 
+find('Подборки',tap=False)
+find('Избранное',tap=False)
+capture('gallery')
 open_preview()
+# Exercise the real filmstrip, the favourite toggle and the crop controls.
+photos = json.loads((Path(__file__).resolve().parents[1] / "catalog.json").read_text())["chosen"]
+find('Открыть ' + photos[4][2])
+find(f'05 / {len(photos):02d}',tap=False)
+find('Кадрировать', tap=False)
+capture('preview')
+find('В избранное')
+find('Убрать из избранного')
+# The filmstrip keeps the selected thumbnail centred when possible.
+find('Открыть ' + photos[2][2])
+find('Открыть ' + photos[0][2])
+find('Кадрировать')
+find('Сбросить')
+find('Готово')
 find('Установить обои')
 find('Главный экран')
 print("System before", wallpaper(),flush=True)

@@ -30,6 +30,8 @@ def check(path, owner):
         dex = "base/dex/classes.dex" if bundle else "classes.dex"
         with zipfile.ZipFile(path) as archive:
             app_id = "app.allwallpeper.gallery"
+            if archive.read(("base/" if bundle else "") + "assets/LICENSE") != Path("LICENSE").read_bytes():
+                raise ValueError("Missing or inconsistent Android license")
             content = archive.read(manifest)
             if not any(app_id.encode(enc) in content for enc in ("utf-8", "utf-16-le")):
                 raise ValueError("Unexpected Android application ID")
@@ -42,6 +44,11 @@ def check(path, owner):
         # Only examine the executable produced locally in this build.
         from PyInstaller.archive.readers import CArchiveReader
         archive = CArchiveReader(str(path))
+        for entry in ("licenses/All-Wallpeper/LICENSE", "licenses/All-Wallpeper/THIRD_PARTY.md",
+                      "licenses/Qt/LGPL-3", "licenses/Qt/GPL-3"):
+            source = Path("native/desktop/licenses" if "/Qt/" in entry else ".") / Path(entry).name
+            if archive.extract(os.path.normpath(entry)) != source.read_bytes():
+                raise ValueError(f"Missing or inconsistent license: {entry}")
         inspect_code(archive.extract("main"), "desktop main")
         inspect(archive.extract("catalog.json"), "bundled catalog")
         for name in archive.toc:

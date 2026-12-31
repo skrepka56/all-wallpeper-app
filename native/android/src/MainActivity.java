@@ -18,8 +18,8 @@ import org.json.*;
 import app.allwallpeper.gallery.Catalog.Photo;
 
 public final class MainActivity extends Activity {
-    private static final int BG = 0xff101214, PANEL = 0xff1d2125, WHITE = 0xfff5f8f7;
-    private static final int MUTED = 0xffacb6be, MINT = 0xffb9f3ca, INK = 0xff143728;
+    private static final int BG = 0xff0b0b0b, PANEL = 0xff202020, WHITE = 0xfffafafa;
+    private static final int MUTED = 0xffb9b9b9, ORANGE = 0xffff6b09, INK = 0xff090909;
     private final Map<String, String> folders = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     private final List<Photo> picks = new ArrayList<>(), visible = new ArrayList<>();
     private final Map<String, Photo> likes = new LinkedHashMap<>();
@@ -43,7 +43,32 @@ public final class MainActivity extends Activity {
     private int revision;
     private GridView grid;
     private EditText query;
-    private TextView choose, heart, status;
+    private TextView choose, status;
+    private final TextView[] tabs = new TextView[3];
+    private final String[] order = {"Как в каталоге", "По названию", "Сначала лёгкие", "Сначала крупные"};
+    private int sort;
+    private String selected = "";
+    private Glyph glyph(int kind, int color, int size) { return new Glyph(kind, color, dp(size)); }
+    private TextView tool(int kind, String hint, Runnable action) {
+        TextView t = text("", 0, WHITE, false);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0,dp(12),0,0);
+        t.setContentDescription(hint);
+        t.setFocusable(true);
+        t.setBackground(new RippleDrawable(android.content.res.ColorStateList.valueOf(0x55ffffff), null, shape(WHITE,24)));
+        t.setCompoundDrawables(null, glyph(kind, WHITE, 23), null, null);
+        t.setOnClickListener(v -> action.run());
+        return t;
+    }
+    private void tabs() {
+        int current = saved ? 2 : collection.isEmpty() ? 0 : 1;
+        for (int i=0;i<tabs.length;i++) {
+            int color = i==current ? ORANGE : WHITE;
+            tabs[i].setSelected(i==current);
+            tabs[i].setTextColor(color);
+            tabs[i].setCompoundDrawables(null,glyph(i,color,21),null,null);
+        }
+    }
     private final Cards adapter = new Cards();
 
     private int dp(float px) { return Math.round(px * getResources().getDisplayMetrics().density); }
@@ -71,7 +96,7 @@ public final class MainActivity extends Activity {
     private TextView button(String label, boolean primary) {
         TextView t = text(label, 15, primary ? INK : WHITE, true);
         t.setGravity(Gravity.CENTER);
-        t.setBackground(shape(primary ? MINT : PANEL, 15));
+        t.setBackground(shape(primary ? ORANGE : PANEL, 6));
         t.setPadding(dp(10), dp(7), dp(10), dp(7));
         t.setMinHeight(dp(46));
         t.setFocusable(true);
@@ -89,7 +114,7 @@ public final class MainActivity extends Activity {
         e.setHint(hint);
         e.setImeOptions(EditorInfo.IME_ACTION_DONE);
         e.setPadding(dp(14), 0, dp(14), 0);
-        e.setBackground(shape(PANEL, 14));
+        e.setBackground(shape(PANEL, 6));
         return e;
     }
     private void changed(EditText edit, Runnable action) {
@@ -101,10 +126,9 @@ public final class MainActivity extends Activity {
     }
     private void insets(View v) {
         v.setBackgroundColor(BG);
-        v.setPadding(dp(15), dp(12), dp(15), dp(10));
         v.setOnApplyWindowInsetsListener((view, i) -> {
-            view.setPadding(dp(15) + i.getSystemWindowInsetLeft(), dp(12) + i.getSystemWindowInsetTop(),
-                dp(15) + i.getSystemWindowInsetRight(), dp(10) + i.getSystemWindowInsetBottom());
+            view.setPadding(i.getSystemWindowInsetLeft(), i.getSystemWindowInsetTop(),
+                i.getSystemWindowInsetRight(), i.getSystemWindowInsetBottom());
             return i;
         });
     }
@@ -148,31 +172,26 @@ public final class MainActivity extends Activity {
         LinearLayout content = line(true);
         insets(content);
         LinearLayout top = line(false);
-        ImageView icon = new ImageView(this);
-        icon.setImageResource(R.drawable.app_icon);
-        top.addView(icon, dp(36), dp(36));
-        TextView title = text("All Wallpeper", 21, WHITE, true);
-        title.setPadding(dp(9), 0, 0, 0);
-        title.setMaxLines(1);
-        top.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView refresh = button("↻", false);
-        refresh.setTextSize(23);
-        refresh.setContentDescription("Обновить каталог");
-        refresh.setOnClickListener(v -> reload(true));
-        top.addView(refresh, dp(46), dp(46));
-        content.addView(top, -1, -2);
-        LinearLayout select = line(false);
-        select.setPadding(0, dp(12), 0, dp(9));
-        choose = button("", false);
-        choose.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        top.setPadding(dp(15),0,dp(3),0);
+        choose = text("",22,WHITE,true);
+        choose.setSingleLine(true);
+        choose.setEllipsize(TextUtils.TruncateAt.END);
+        choose.setCompoundDrawables(null, null, glyph(Glyph.DOWN,WHITE,20),null);
+        choose.setCompoundDrawablePadding(dp(7));
         choose.setOnClickListener(v -> picker());
-        select.addView(choose, new LinearLayout.LayoutParams(0, dp(48), 1));
-        heart = button("", false);
-        heart.setOnClickListener(v -> { saved = !saved; openCollection(); });
-        LinearLayout.LayoutParams hp = new LinearLayout.LayoutParams(-2, dp(48));
-        hp.leftMargin = dp(8);
-        select.addView(heart, hp);
-        content.addView(select, -1, -2);
+        FrameLayout choice = new FrameLayout(this);
+        choice.addView(choose,-2,-1);
+        top.addView(choice, new LinearLayout.LayoutParams(0,-1,1f));
+        top.addView(tool(Glyph.SEARCH,"Поиск",() -> {
+            if (query.getVisibility()==View.VISIBLE) closeSearch();
+            else {
+                query.setVisibility(View.VISIBLE);
+                query.requestFocus();
+                query.post(() -> getSystemService(InputMethodManager.class).showSoftInput(query,0));
+            }
+        }),dp(48),dp(48));
+        top.addView(tool(Glyph.ADJUST,"Сортировка и обновление",this::settings),dp(48),dp(48));
+        content.addView(top,-1,dp(56));
         query = input("Поиск в подборке");
         query.setOnEditorActionListener((field, action, event) -> {
             if (action != EditorInfo.IME_ACTION_DONE) return false;
@@ -180,35 +199,66 @@ public final class MainActivity extends Activity {
             return true;
         });
         changed(query, this::filter);
+        query.setVisibility(View.GONE);
         content.addView(query, -1, dp(46));
-        status = text("", 13, MUTED, false);
-        status.setPadding(dp(2), dp(10), 0, dp(10));
+        status = text("", 14, MUTED, false);
+        status.setGravity(Gravity.CENTER);
+        status.setPadding(dp(18),dp(14),dp(18),dp(14));
         content.addView(status, -1, -2);
         grid = new GridView(this);
         int width = getResources().getConfiguration().screenWidthDp;
-        grid.setNumColumns(Math.max(2, Math.min(6, width / 175)));
-        grid.setHorizontalSpacing(dp(10));
-        grid.setVerticalSpacing(dp(12));
+        grid.setNumColumns(Math.max(3,Math.min(8,width/145)));
+        grid.setHorizontalSpacing(dp(2));
+        grid.setVerticalSpacing(dp(2));
         grid.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
         grid.setSelector(new ColorDrawable(Color.TRANSPARENT));
         grid.setAdapter(adapter);
-        grid.setOnItemClickListener((parent, view, pos, id) -> preview(visible.get(pos)));
-        content.addView(grid, new LinearLayout.LayoutParams(-1, 0, 1));
+        grid.setOnItemClickListener((parent,view,pos,id) -> {
+            if (pos >= 0 && pos < visible.size()) new Viewer(pos);
+        });
+        grid.setOnItemLongClickListener((parent,view,pos,id) -> {
+            Photo p = visible.get(pos);
+            toggle(p);
+            toast(likes.containsKey(p.path) ? "Добавлено в избранное" : "Удалено из избранного");
+            return true;
+        });
+        content.addView(grid,new LinearLayout.LayoutParams(-1,0,1));
+        LinearLayout nav = line(false);
+        String[] names={"Обои","Подборки","Избранное"};
+        for (int i=0;i<3;i++) {
+            TextView item=tabs[i]=text(names[i],12,WHITE,false);
+            item.setGravity(Gravity.CENTER);
+            item.setPadding(0,dp(9),0,dp(7));
+            item.setCompoundDrawablePadding(dp(3));
+            item.setFocusable(true);
+            nav.addView(item,new LinearLayout.LayoutParams(0,-1,1));
+        }
+        tabs[0].setOnClickListener(v -> { saved=false; collection=""; openCollection(); });
+        tabs[1].setOnClickListener(v -> picker());
+        tabs[2].setOnClickListener(v -> { saved=true; openCollection(); });
+        content.addView(nav,-1,dp(60));
         content.setFocusableInTouchMode(true);
         content.requestFocus();
         setContentView(content);
         if (state != null) {
             saved = state.getBoolean("saved");
+            sort = state.getInt("sort");
+            selected = state.getString("selected","");
             collection = state.getString("collection", "");
         }
         openCollection();
-        if (state != null) query.setText(state.getString("q", ""));
+        if (state != null && !state.getString("q","").isEmpty()) {
+            query.setVisibility(View.VISIBLE);
+            query.setText(state.getString("q",""));
+        }
         reload(false);
     }
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putString("collection", collection);
         out.putBoolean("saved", saved);
+        out.putInt("sort", sort);
+        out.putString("selected", selected);
         out.putString("q", query.getText().toString());
     }
     @Override protected void onDestroy() {
@@ -219,6 +269,19 @@ public final class MainActivity extends Activity {
     private void hideKeyboard() {
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(query.getWindowToken(), 0);
         query.clearFocus();
+    }
+    private void closeSearch() {
+        hideKeyboard();
+        query.setText("");
+        query.setVisibility(View.GONE);
+    }
+    private void settings() {
+        hideKeyboard();
+        new AlertDialog.Builder(this).setTitle("Сортировка")
+            .setSingleChoiceItems(order,sort,(dialog,i) -> {
+                sort=i; filter(); dialog.dismiss();
+            }).setNeutralButton("Обновить каталог",(dialog,i) -> reload(true))
+            .setNegativeButton("Закрыть",null).show();
     }
     private void reload(boolean manual) {
         if (manual) toast("Обновляем каталог…");
@@ -238,6 +301,7 @@ public final class MainActivity extends Activity {
                 });
             } catch (Exception ex) {
                 ui(() -> { if (manual) toast(error(ex)); else if (!saved && collection.isEmpty()) {
+                    status.setVisibility(View.VISIBLE);
                     status.setText("Сохранённый список · " + folders.size() + " коллекций");
                 }});
             }
@@ -273,9 +337,9 @@ public final class MainActivity extends Activity {
         final int id = ++revision;
         final String dir = collection, sha = folders.get(dir);
         hideKeyboard();
-        choose.setText((saved ? "Избранное" : dir.isEmpty() ? "Стартовая подборка" : dir.replace("--", " / ")) + "  ▾");
-        heart.setTextColor(saved ? MINT : WHITE);
-        query.setText("");
+        choose.setText(saved ? "Избранное" : dir.isEmpty() ? "Все обои" : dir.replace("--"," / "));
+        tabs();
+        closeSearch();
         note = "";
         if (saved || dir.isEmpty()) {
             active = picks;
@@ -306,14 +370,14 @@ public final class MainActivity extends Activity {
         filter();
     }
     private void updateStatus() {
-        if (!note.isEmpty()) status.setText(note);
-        else if (saved && likes.isEmpty()) status.setText("Коснитесь сердца на карточке обоев.");
-        else if (visible.isEmpty()) status.setText("Нет совпадений. Попробуйте другую подборку.");
-        else if (saved) status.setText("В избранном · " + visible.size());
-        else status.setText("Изображений · " + visible.size() + (collection.isEmpty()
-            ? "     Коллекций · " + folders.size() : partial.contains(folders.get(collection)) ? "   Показана часть" : ""));
-        heart.setText("♥  " + likes.size());
-        heart.setContentDescription(saved ? "Вернуться в галерею" : "Избранное");
+        String label = note;
+        if (label.isEmpty()) {
+            if (saved && likes.isEmpty()) label="В избранном пока пусто. Откройте обои и нажмите на сердце.";
+            else if (visible.isEmpty()) label="Нет совпадений. Попробуйте другую подборку.";
+            else if (!saved && partial.contains(folders.get(collection))) label="Показана часть коллекции";
+        }
+        status.setText(label);
+        status.setVisibility(label.isEmpty() ? View.GONE : View.VISIBLE);
     }
     private void filter() {
         String q = query.getText().toString().trim().toLowerCase(Locale.ROOT);
@@ -321,6 +385,11 @@ public final class MainActivity extends Activity {
         Collection<Photo> source = saved ? likes.values() : active;
         for (Photo p : source) if (q.isEmpty() || p.path.toLowerCase(Locale.ROOT).contains(q) ||
                 p.title.toLowerCase(Locale.ROOT).contains(q)) visible.add(p);
+        switch (sort) {
+            case 1: visible.sort((a,b) -> a.title.compareToIgnoreCase(b.title)); break;
+            case 2: visible.sort((a,b) -> Long.compare(a.bytes,b.bytes)); break;
+            case 3: visible.sort((a,b) -> Long.compare(b.bytes,a.bytes)); break;
+        }
         adapter.notifyDataSetChanged();
         grid.setSelection(0);
         updateStatus();
@@ -336,51 +405,31 @@ public final class MainActivity extends Activity {
     }
 
     private final class Card {
-        final LinearLayout box = line(true);
+        final FrameLayout box = new FrameLayout(MainActivity.this);
         final ImageView image = new ImageView(MainActivity.this);
-        final TextView place = text("", 13, MUTED, false);
-        final TextView title = text("", 15, WHITE, true);
-        final TextView sub = text("", 12, MUTED, false);
-        final TextView favorite = button("", false);
+        final TextView place = text("", 12, MUTED, false);
         Photo photo;
         Future<?> task;
-        Card() {
-            FrameLayout frame = new FrameLayout(MainActivity.this);
-            frame.setBackground(shape(PANEL, 16));
-            frame.setClipToOutline(true);
+        Card(boolean mini) {
+            box.setBackgroundColor(PANEL);
             place.setGravity(Gravity.CENTER);
-            place.setPadding(dp(8),dp(10),dp(8),0);
-            frame.addView(place, -1, -1);
+            place.setMaxLines(2);
+            place.setTextSize(mini ? 9 : 12);
+            box.addView(place,-1,-1);
             image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            frame.addView(image,-1,-1);
-            favorite.setBackground(shape(0xbb101214, 24));
-            favorite.setTextSize(21);
-            favorite.setPadding(0,0,0,0);
-            favorite.setFocusable(false);
-            FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(dp(42),dp(42),Gravity.TOP | Gravity.END);
-            fp.setMargins(0, dp(6), dp(6), 0);
-            frame.addView(favorite,fp);
-            favorite.setOnClickListener(v -> toggle(photo));
-            int width = Math.max(dp(136), grid.getColumnWidth());
-            box.addView(frame, -1, Math.min(dp(272), (int)(width * 1.12)));
-            for (TextView t : new TextView[]{title, sub}) {
-                t.setSingleLine(true);
-                t.setEllipsize(TextUtils.TruncateAt.END);
-                box.addView(t,-1,-2);
-            }
-            title.setPadding(dp(2),dp(7),dp(2),dp(2));
-            sub.setPadding(dp(2),0,dp(2),dp(2));
+            box.addView(image,-1,-1);
             box.setTag(this);
+            if (!mini) {
+                int h=Math.max(dp(90),Math.round(grid.getColumnWidth()*1.29f));
+                box.setLayoutParams(new AbsListView.LayoutParams(-1,h));
+            }
         }
         void bind(Photo p) {
             photo = p;
-            boolean liked = likes.containsKey(p.path);
-            title.setText(p.title);
-            sub.setText(p.source().split(" / ",2)[0] + " · " + p.size());
-            favorite.setText(liked ? "♥" : "♡");
-            favorite.setTextColor(liked ? MINT : WHITE);
-            favorite.setContentDescription((liked ? "Убрать из избранного " : "В избранное ") + p.title);
-            image.setContentDescription("Открыть " + p.title);
+            box.setContentDescription("Открыть " + p.title);
+            GradientDrawable border = shape(Color.TRANSPARENT,0);
+            if (p.path.equals(selected)) border.setStroke(dp(2),ORANGE);
+            box.setForeground(border);
             if (task != null) task.cancel(true);
             Bitmap cached = small.get(p.path);
             image.setImageBitmap(cached);
@@ -408,102 +457,181 @@ public final class MainActivity extends Activity {
         @Override public Photo getItem(int pos) { return visible.get(pos); }
         @Override public long getItemId(int pos) { return pos; }
         @Override public View getView(int pos, View recycled, ViewGroup parent) {
-            Card card = recycled == null ? new Card() : (Card)recycled.getTag();
+            Card card = recycled == null ? new Card(false) : (Card)recycled.getTag();
             card.bind(getItem(pos));
             return card.box;
         }
     }
 
-    private void preview(Photo p) {
-        hideKeyboard();
-        Dialog d = new Dialog(this, android.R.style.Theme_Material_NoActionBar);
-        LinearLayout wrap = line(true);
-        insets(wrap);
-        LinearLayout head = line(false);
-        TextView back = button("‹", false);
-        back.setTextSize(26);
-        back.setContentDescription("Назад");
-        back.setOnClickListener(v -> d.dismiss());
-        head.addView(back, dp(46), dp(46));
-        TextView name = text(p.title,18,WHITE,true);
-        name.setEllipsize(TextUtils.TruncateAt.END);
-        name.setSingleLine(true);
-        name.setPadding(dp(12),0,dp(8),0);
-        head.addView(name,new LinearLayout.LayoutParams(0,-2,1));
-        TextView like = button(likes.containsKey(p.path) ? "♥" : "♡",false);
-        like.setTextColor(MINT);
-        like.setTextSize(20);
-        like.setContentDescription("Избранное");
-        like.setOnClickListener(v -> {toggle(p); like.setText(likes.containsKey(p.path) ? "♥" : "♡");});
-        head.addView(like,dp(46),dp(46));
-        wrap.addView(head,-1,-2);
-        ImageView big = new ImageView(this);
-        big.setBackground(shape(PANEL, 20));
-        big.setClipToOutline(true);
-        big.setImageBitmap(small.get(p.path));
-        big.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        big.setContentDescription("Примерка. Коснитесь, чтобы увидеть целиком");
-        big.setOnClickListener(v -> big.setScaleType(big.getScaleType() == ImageView.ScaleType.CENTER_CROP
-            ? ImageView.ScaleType.FIT_CENTER : ImageView.ScaleType.CENTER_CROP));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1,0,1);
-        lp.topMargin=dp(12);
-        wrap.addView(big,lp);
-        TextView details = text("Загрузка · " + p.size(),14,MUTED,false);
-        details.setPadding(0,dp(8),0,dp(8));
-        details.setMaxLines(3);
-        wrap.addView(details,-1,-2);
-        TextView apply = button("Установить обои",true);
-        apply.setEnabled(false); apply.setAlpha(.5f);
-        wrap.addView(apply,-1,dp(54));
-        d.setContentView(wrap);
-        d.show();
-        Future<?> request = full.submit(() -> {
-            try {
-                Bitmap b = Catalog.image(getCacheDir(),p,false);
-                ui(() -> {
-                    if (!d.isShowing()) return;
-                    big.setImageBitmap(b);
-                    details.setText(p.source() + " · " + p.size() + "\nКоснитесь фото для просмотра целиком");
-                    apply.setEnabled(true); apply.setAlpha(1f);
-                    apply.setOnClickListener(v -> destination(d,b,details,apply));
-                });
-            } catch (Exception ex) {
-                ui(() -> {
-                    if (!d.isShowing()) return;
-                    details.setText(error(ex));
-                    apply.setText("Попробовать снова");
-                    apply.setEnabled(true); apply.setAlpha(1f);
-                    apply.setOnClickListener(v -> { d.dismiss(); preview(p); });
-                });
-            }
-        });
-        d.setOnDismissListener(v -> {request.cancel(true); big.setImageDrawable(null);});
-    }
+    // The displayed list is a snapshot. Removing a favourite must not shift
+    // which image (or which crop) is applied while this viewer is on screen.
+    private final class Viewer {
+        final List<Photo> photos = new ArrayList<>(visible);
+        final Dialog dialog = new Dialog(MainActivity.this, android.R.style.Theme_Material_NoActionBar);
+        final LinearLayout strip = line(false), actions = line(false), head = line(false);
+        final TextView counter = text("",14,WHITE,false);
+        final TextView details = text("",13,WHITE,false);
+        final TextView apply = button("Установить",true);
+        final TextView like, crop;
+        final CropView big;
+        final Card[] frames = new Card[Math.min(photos.size(),7)];
+        int index, serial;
+        boolean editing, applying;
+        Future<?> request;
 
-    private void destination(Dialog preview, Bitmap b, TextView details, TextView apply) {
+        Viewer(int initial) {
+            hideKeyboard();
+            LinearLayout wrap = line(true);
+            insets(wrap);
+            FrameLayout canvas = new FrameLayout(MainActivity.this);
+            big = new CropView(MainActivity.this, delta -> show(index+delta));
+            canvas.addView(big,-1,-1);
+            head.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x9c000000,0x00000000}));
+            head.addView(tool(Glyph.BACK,"Назад",dialog::dismiss),dp(48),dp(48));
+            head.addView(new Space(MainActivity.this),new LinearLayout.LayoutParams(0,-1,1));
+            like = tool(Glyph.HEART,"В избранное",() -> {
+                toggle(photos.get(index));
+                updateHeart();
+            });
+            head.addView(like,dp(48),dp(48));
+            canvas.addView(head,-1,dp(54));
+            details.setGravity(Gravity.CENTER);
+            details.setPadding(dp(12),dp(7),dp(12),dp(7));
+            details.setBackground(shape(0xca111111,6));
+            details.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+            canvas.addView(details,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
+            wrap.addView(canvas,new LinearLayout.LayoutParams(-1,0,1));
+            strip.setGravity(Gravity.CENTER);
+            strip.setPadding(0,dp(12),0,dp(6));
+            for (int i=0;i<frames.length;i++) {
+                Card card = frames[i] = new Card(true);
+                LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,-1,1);
+                lp.setMargins(dp(1),0,dp(1),0);
+                strip.addView(card.box,lp);
+            }
+            wrap.addView(strip,-1,dp(76));
+            actions.setPadding(dp(12),dp(6),dp(12),dp(8));
+            counter.setSingleLine(true);
+            counter.setTypeface(Typeface.MONOSPACE);
+            counter.setOnClickListener(v -> {
+                Photo p=photos.get(index);
+                if (editing) big.reset();
+                else new AlertDialog.Builder(MainActivity.this).setTitle(p.title)
+                    .setMessage(p.source()+"\n"+p.size()).setPositiveButton("Закрыть",null).show();
+            });
+            actions.addView(counter,new LinearLayout.LayoutParams(0,dp(48),1));
+            crop = tool(Glyph.CROP,"Кадрировать",() -> edit(true));
+            actions.addView(crop,dp(48),dp(48));
+            LinearLayout end = line(false);
+            end.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
+            apply.setMinWidth(dp(116));
+            end.addView(apply,-2,dp(46));
+            actions.addView(end,new LinearLayout.LayoutParams(0,-2,1));
+            wrap.addView(actions,-1,-2);
+            dialog.setContentView(wrap);
+            dialog.setOnDismissListener(v -> {
+                if (request!=null) request.cancel(true);
+                for (Card frame:frames) if (frame.task!=null) frame.task.cancel(true);
+                big.photo(null);
+                if (alive()) {
+                    adapter.notifyDataSetChanged();
+                    int pos=visible.indexOf(photos.get(index));
+                    if (pos>=0 && (pos<grid.getFirstVisiblePosition() || pos>grid.getLastVisiblePosition()))
+                        grid.setSelection(pos);
+                }
+            });
+            dialog.show();
+            show(initial);
+        }
+        void updateHeart() {
+            boolean liked=likes.containsKey(photos.get(index).path);
+            like.setContentDescription(liked ? "Убрать из избранного" : "В избранное");
+            like.setCompoundDrawables(null,glyph(liked ? Glyph.LIKED : Glyph.HEART,liked ? ORANGE : WHITE,23),null,null);
+        }
+        void edit(boolean enabled) {
+            editing=enabled;
+            big.edit(enabled);
+            head.setVisibility(enabled ? View.GONE : View.VISIBLE);
+            strip.setVisibility(enabled ? View.GONE : View.VISIBLE);
+            crop.setVisibility(enabled ? View.INVISIBLE : View.VISIBLE);
+            counter.setText(enabled ? "Сбросить" : String.format(Locale.ROOT,"%02d / %02d",index+1,photos.size()));
+            counter.setContentDescription(enabled ? "Сбросить" : "Об изображении");
+            apply.setText(enabled ? "Готово" : "Установить");
+            apply.setContentDescription(enabled ? "Готово" : "Установить обои");
+            if (enabled) toast("Перемещайте фото и меняйте масштаб двумя пальцами");
+        }
+        void show(int next) {
+            if (applying || editing || next<0 || next>=photos.size()) return;
+            if (request!=null) request.cancel(true);
+            int generation=++serial;
+            index=next;
+            Photo photo=photos.get(index);
+            selected=photo.path;
+            updateHeart();
+            edit(false);
+            int start=Math.max(0,Math.min(photos.size()-frames.length,index-frames.length/2));
+            for (int i=0;i<frames.length;i++) {
+                final int pos=start+i;
+                Card frame=frames[i];
+                frame.bind(photos.get(pos));
+                frame.box.setSelected(pos==index);
+                frame.box.setOnClickListener(v -> { if (pos!=index) show(pos); });
+            }
+            big.photo(small.get(photo.path));
+            apply.setOnClickListener(null);
+            apply.setEnabled(false); apply.setAlpha(.5f);
+            crop.setEnabled(false); crop.setAlpha(.5f);
+            details.setVisibility(View.VISIBLE);
+            details.setText("Загрузка · "+photo.size());
+            request=full.submit(() -> {
+                try {
+                    Bitmap b=Catalog.image(getCacheDir(),photo,false);
+                    ui(() -> {
+                        if (!dialog.isShowing() || serial!=generation) return;
+                        big.photo(b);
+                        details.setVisibility(View.GONE);
+                        apply.setEnabled(true); apply.setAlpha(1);
+                        crop.setEnabled(true); crop.setAlpha(1);
+                        apply.setOnClickListener(v -> {
+                            if (editing) edit(false);
+                            else destination(this,b,big.crop());
+                        });
+                    });
+                } catch (Exception ex) {
+                    ui(() -> {
+                        if (!dialog.isShowing() || serial!=generation) return;
+                        details.setText(error(ex));
+                        apply.setText("Повторить");
+                        apply.setContentDescription("Попробовать снова");
+                        apply.setEnabled(true); apply.setAlpha(1);
+                        apply.setOnClickListener(v -> show(index));
+                    });
+                }
+            });
+        }
+    }
+    private void destination(Viewer preview, Bitmap b, Rect crop) {
         String[] options = {"Главный экран", "Экран блокировки", "Оба экрана"};
         int[] flags = {WallpaperManager.FLAG_SYSTEM, WallpaperManager.FLAG_LOCK,
             WallpaperManager.FLAG_SYSTEM | WallpaperManager.FLAG_LOCK};
         new AlertDialog.Builder(this).setTitle("Куда установить обои?").setItems(options, (d,i) ->
             new AlertDialog.Builder(this).setTitle("Заменить обои?")
-                .setMessage(options[i] + ". Изображение будет обрезано по центру под размер экрана.")
+                .setMessage(options[i] + ". Будет установлен выбранный фрагмент изображения.")
                 .setNegativeButton("Отмена", null)
-                .setPositiveButton("Установить", (v,n) -> applyWallpaper(preview,b,details,apply,flags[i]))
+                .setPositiveButton("Установить", (v,n) -> applyWallpaper(preview,b,crop,flags[i]))
                 .show()
         ).setNegativeButton("Отмена", null).show();
     }
-    private void applyWallpaper(Dialog dialog, Bitmap b, TextView details, TextView apply, int flags) {
+    private void applyWallpaper(Viewer preview, Bitmap b, Rect crop, int flags) {
         WallpaperManager service = WallpaperManager.getInstance(this);
         if (!service.isWallpaperSupported() || !service.isSetWallpaperAllowed()) {
-            details.setText("Система запрещает смену обоев."); return;
+            toast("Система запрещает смену обоев."); return;
         }
-        Point screen = new Point();
-        getWindowManager().getDefaultDisplay().getRealSize(screen);
-        int w = b.getWidth(), h = b.getHeight();
-        int cw = Math.max(1, Math.min(w, (int)((long)h * screen.x / Math.max(1, screen.y))));
-        int ch = Math.max(1, Math.min(h, (int)((long)w * screen.y / Math.max(1, screen.x))));
-        int x = (w-cw)/2, y = (h-ch)/2;
-        Rect crop = new Rect(x,y,x+cw,y+ch);
+        Dialog dialog=preview.dialog;
+        TextView apply=preview.apply;
+        preview.applying=true;
+        preview.crop.setEnabled(false);
         apply.setEnabled(false);
         apply.setText("Установка…");
         full.submit(() -> {
@@ -517,14 +645,15 @@ public final class MainActivity extends Activity {
                 // Report only the system wallpaper numbers, never a file name or image.
                 int actual = service.getWallpaperId(screenFlag);
                 android.util.Log.i("AllWallpeper", "Wallpaper IDs " + previous + " " + changed + " " + actual);
-                ui(() -> { dialog.dismiss(); status.setText("Обои установлены"); toast("Обои установлены"); });
+                ui(() -> { dialog.dismiss(); toast("Обои установлены"); });
             } catch (IOException | RuntimeException | OutOfMemoryError ex) {
                 ui(() -> {
                     String msg = "Не удалось установить обои. Проверьте разрешения и настройки устройства.";
-                    if (!dialog.isShowing()) toast(msg);
-                    details.setText(msg);
+                    toast(msg);
+                    preview.applying=false;
+                    preview.crop.setEnabled(true);
                     apply.setEnabled(true);
-                    apply.setText("Установить обои");
+                    apply.setText("Установить");
                 });
             }
         });

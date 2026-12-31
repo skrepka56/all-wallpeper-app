@@ -10,6 +10,7 @@ BUILD="$(mktemp -d)"
 trap 'rm -rf "$BUILD"' EXIT
 mkdir -p "$ROOT/dist" "$BUILD"/{gen,classes,dex,assets}
 cp ../catalog.json "$BUILD/assets/catalog.json"
+cp "$ROOT/LICENSE" "$ROOT/THIRD_PARTY.md" "$BUILD/assets/"
 "$TOOLS/aapt2" compile --dir res -o "$BUILD/resources.zip"
 "$TOOLS/aapt2" link -o "$BUILD/app.apk" --manifest AndroidManifest.xml \
     -I "$ANDROID_JAR" -A "$BUILD/assets" --java "$BUILD/gen" "$BUILD/resources.zip"
@@ -23,6 +24,10 @@ OUT="$ROOT/dist/All-Wallpeper-Android.apk"
 "$TOOLS/zipalign" -c 4 "$OUT"
 "$TOOLS/aapt" dump badging "$OUT" > "$BUILD/badging.txt"
 grep -F "package: name='app.allwallpeper.gallery'" "$BUILD/badging.txt"
+grep -F "versionName='$(sed -e 's/^v//' ../release.txt)'" "$BUILD/badging.txt"
+"$TOOLS/aapt" dump permissions "$OUT" | tee "$BUILD/permissions.txt"
+sed -n "s/^uses-permission[^:]*: name='\([^']*\)'.*/\1/p" "$BUILD/permissions.txt" | LC_ALL=C sort -u > "$BUILD/grants"
+printf "%s\n" android.permission.INTERNET android.permission.SET_WALLPAPER | cmp - "$BUILD/grants"
 grep -F "launchable-activity: name='app.allwallpeper.gallery.MainActivity'" "$BUILD/badging.txt"
 unzip -t "$OUT"
 
