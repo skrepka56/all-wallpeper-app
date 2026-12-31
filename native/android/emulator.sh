@@ -57,5 +57,5 @@ adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 timeout 70s adb install dist/All-Wallpeper-Android.apk
-timeout 35s adb shell am start -W -n io.github.skrepka56.wallpeper/.MainActivity
+timeout 35s adb shell am start -W -n app.allwallpeper.gallery/.MainActivity
 python3 native/android/verify_ui.py

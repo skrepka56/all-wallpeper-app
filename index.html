@@ -94,10 +94,9 @@ dialog{width:min(1000px,96%);max-width:100%;padding:0;border-radius:22px;backgro
 <noscript>Включите JavaScript или откройте коллекцию на GitHub.</noscript>
 <script>
 "use strict";
-const repo = 'skrepka56/all-wallpeper';
-const root = 'https://github.com/' + repo;
-const api = 'https://api.github.com/repos/' + repo + '/git/trees/';
-const raw = 'https://raw.githubusercontent.com/' + repo + '/main/';
+const root = 'https://github.com/skrepka56/all-wallpeper';
+const api = 'https://api.github.com/repos/skrepka56/all-wallpeper/git/trees/';
+const raw = 'https://raw.githubusercontent.com/skrepka56/all-wallpeper/main/';
 const $ = id => document.getElementById(id);
 const encoded = path => path.split('/').map(encodeURIComponent).join('/');
 const size = n => n < 1048576 ? Math.ceil(n/1024)+' КБ' : (n/1048576).toFixed(1).replace('.',',')+' МБ';
@@ -427,7 +426,7 @@ const fallback = [
     "sha": "f83725196b0b41f1c5bdd0beec895e8848a60980"
   }
 ];
-const key = 'skrepka56.wallpeper.favorites.v1';
+const key = 'allwallpeper.favorites.v1';
 const cache = new Map();
 let packs = fallback, featured = 0, favorites = [], selected = null, saved = false;
 let current = picks, shown = [], position = 0, job, notice = '', noticeError = false;

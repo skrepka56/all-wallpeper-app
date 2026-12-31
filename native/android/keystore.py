@@ -21,8 +21,8 @@ def make_keystore(der, expected, password):
         raise ValueError('Android signing identity changed. Refusing to sign.')
     # The Android update identity is the entire certificate. Keep all fields stable.
     name = x509.Name([
-        x509.NameAttribute(NameOID.ORGANIZATION_NAME, 'skrepka56'),
-        x509.NameAttribute(NameOID.COMMON_NAME, 'All Wallpeper Android'),
+        x509.NameAttribute(NameOID.ORGANIZATION_NAME, 'All Wallpeper Project'),
+        x509.NameAttribute(NameOID.COMMON_NAME, 'All Wallpeper'),
     ])
     cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name)
             .public_key(key.public_key())

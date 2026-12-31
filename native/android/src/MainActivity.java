@@ -1,4 +1,4 @@
-package io.github.skrepka56.wallpeper;
+package app.allwallpeper.gallery;
 
 import android.app.*;
 import android.content.*;
@@ -15,7 +15,7 @@ import java.io.*;
 import java.util.*;
 import java.util.concurrent.*;
 import org.json.*;
-import io.github.skrepka56.wallpeper.Catalog.Photo;
+import app.allwallpeper.gallery.Catalog.Photo;
 
 public final class MainActivity extends Activity {
     private static final int BG = 0xff101214, PANEL = 0xff1d2125, WHITE = 0xfff5f8f7;

@@ -22,6 +22,7 @@ for package in ("PySide6-Essentials", "shiboken6", "PyInstaller"):
 cmd.append(str(base / "main.py"))
 subprocess.run(cmd, check=True)
 binary = Path("dist") / (target + (".exe" if win else ""))
+subprocess.run([sys.executable, "native/check-identity.py", str(binary)], check=True)
 for mode in ("--smoke-test", "--live-test"):
     runner = [] if win else ["xvfb-run", "-a"]
     print(f"Running {binary} {mode}", flush=True)

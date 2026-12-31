@@ -29,7 +29,7 @@ import org.bouncycastle.openpgp.operator.jcajce.JcaPGPKeyPair;
 
 /** Run from packages/. The signing key is read in memory and never exported. */
 public final class SignRelease {
-    private static final String USER_ID = "All Wallpeper (skrepka56)";
+    private static final String USER_ID = "All Wallpeper (All Wallpeper Project)";
     // The OpenPGP creation time participates in the fingerprint and must stay fixed.
     private static final Instant CREATED = Instant.parse("2026-01-01T00:00:00Z");
     private static final BouncyCastleProvider BC = new BouncyCastleProvider();

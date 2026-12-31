@@ -14,7 +14,7 @@ cp ../catalog.json "$BUILD/assets/catalog.json"
 "$TOOLS/aapt2" link -o "$BUILD/app.apk" --manifest AndroidManifest.xml \
     -I "$ANDROID_JAR" -A "$BUILD/assets" --java "$BUILD/gen" "$BUILD/resources.zip"
 javac -encoding UTF-8 --release 8 -classpath "$ANDROID_JAR" -d "$BUILD/classes" \
-    src/*.java "$BUILD/gen/io/github/skrepka56/wallpeper/R.java"
+    src/*.java "$BUILD/gen/app/allwallpeper/gallery/R.java"
 jar cf "$BUILD/classes.jar" -C "$BUILD/classes" .
 "$TOOLS/d8" --release --min-api 26 --lib "$ANDROID_JAR" --output "$BUILD/dex" "$BUILD/classes.jar"
 zip -q -j "$BUILD/app.apk" "$BUILD/dex/classes.dex"
@@ -22,8 +22,8 @@ OUT="$ROOT/dist/All-Wallpeper-Android.apk"
 "$TOOLS/zipalign" -f 4 "$BUILD/app.apk" "$OUT"
 "$TOOLS/zipalign" -c 4 "$OUT"
 "$TOOLS/aapt" dump badging "$OUT" > "$BUILD/badging.txt"
-grep -F "package: name='io.github.skrepka56.wallpeper'" "$BUILD/badging.txt"
-grep -F "launchable-activity: name='io.github.skrepka56.wallpeper.MainActivity'" "$BUILD/badging.txt"
+grep -F "package: name='app.allwallpeper.gallery'" "$BUILD/badging.txt"
+grep -F "launchable-activity: name='app.allwallpeper.gallery.MainActivity'" "$BUILD/badging.txt"
 unzip -t "$OUT"
 
 # Use the same manifest, resources, assets and DEX for the base module.

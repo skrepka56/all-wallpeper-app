@@ -16,3 +16,10 @@ for f in "${attachments[@]}"; do [[ -s $f && ! -L $f ]]; done
 gh release create "$version" --target "$GITHUB_SHA" --latest \
   --title "All Wallpeper ${version#v} · Windows, Android и Linux" \
   --notes-file ../native/RELEASE.md "${attachments[@]}"
+# Re-download only from this GitHub release and compare every published byte.
+audit=$(mktemp -d)
+trap 'rm -rf -- "$audit"' EXIT
+gh release download "$version" --dir "$audit"
+for item in "${attachments[@]}"; do cmp -- "$item" "$audit/$item"; done
+echo "PASS: all ${#attachments[@]} published files match the verified build"
+sha256sum "${attachments[@]}"

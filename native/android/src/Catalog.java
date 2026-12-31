@@ -1,4 +1,4 @@
-package io.github.skrepka56.wallpeper;
+package app.allwallpeper.gallery;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -13,9 +13,8 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 final class Catalog {
-    private static final String REPOSITORY = "skrepka56/all-wallpeper";
-    private static final String API = "https://api.github.com/repos/" + REPOSITORY + "/git/trees/";
-    private static final String RAW = "https://raw.githubusercontent.com/" + REPOSITORY + "/main/";
+    private static final String API = "https://api.github.com/repos/skrepka56/all-wallpeper/git/trees/";
+    private static final String RAW = "https://raw.githubusercontent.com/skrepka56/all-wallpeper/main/";
     static final int MB = 1024 * 1024;
 
     static final class Photo {
@@ -49,7 +48,7 @@ final class Catalog {
         HttpURLConnection c = (HttpURLConnection)new URL(address).openConnection();
         c.setConnectTimeout(12000);
         c.setReadTimeout(22000);
-        c.setRequestProperty("User-Agent", "All-Wallpeper-Android/1.0");
+        c.setRequestProperty("User-Agent", "All-Wallpeper-Android/1.1");
         try {
             int status = c.getResponseCode();
             if (status == 403 || status == 429) throw new IOException("GitHub временно ограничил запросы. Повторите позже.");
