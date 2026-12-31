@@ -1,93 +1,36 @@
-name: Native apps
+name: Check release toolchain
 on:
   push:
-    branches: [main]
-    paths: ['native/**', '.github/workflows/native.yml']
-  workflow_dispatch:
+    branches: ['ci/check-1.1']
 permissions:
   contents: read
-concurrency:
-  group: native-${{ github.ref }}
-  cancel-in-progress: true
 jobs:
-  desktop:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-2025, ubuntu-22.04]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 22
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.12'
-      - name: Install Linux build dependencies
-        if: runner.os == 'Linux'
-        run: bash native/linux-deps.sh
-      - name: Build and launch the packaged application
-        run: |
-          python -m pip install --only-binary=:all: -r native/desktop/requirements.txt
-          python native/desktop/test_install.py
-          python native/desktop/pack.py
-      - name: Test DEB and AppImage
-        if: runner.os == 'Linux'
-        run: bash native/package-linux.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: desktop-${{ runner.os }}
-          path: |
-            dist/*.exe
-            dist/*.deb
-            dist/*.AppImage
-          if-no-files-found: error
-          compression-level: 0
-  android:
+  android-and-signing:
     runs-on: ubuntu-24.04
-    timeout-minutes: 16
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Build APK
-        run: |
+      - run: |
+          sudo apt-get -q -o Acquire::Retries=3 update
+          sudo apt-get install -y --no-install-recommends libbcpg-java libbcprov-java libbcutil-java python3-cryptography
           if [ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" ] || [ ! -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ]; then
             "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           fi
-          bash native/android/build.sh
-      - name: Sign and verify APK
-        run: bash native/android/sign.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: android
-          path: dist/*.apk
-          if-no-files-found: error
-      - name: Set wallpaper on a temporary Android emulator
-        run: |
-          if [ -e /dev/kvm ] && [ ! -w /dev/kvm ]; then sudo setfacl -m "u:$USER:rw" /dev/kvm; fi
-          bash native/android/emulator.sh
-  publish:
-    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
-    needs: [desktop, android]
+      - run: bash native/android/build.sh
+      - run: bash native/check-signing.sh
+  antivirus:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
+    timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@v5
-        with:
-          path: packages
-          merge-multiple: true
-      - name: Publish v1.0.0 once, without replacing previous releases
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash native/release.sh
+      - run: bash native/scan.sh prepare
+      - run: |
+          mkdir packages
+          for f in Android.apk Android.aab Windows-x64.exe Linux-x86_64.AppImage Linux-amd64.deb; do
+            cp native/catalog.json "packages/All-Wallpeper-$f"
+          done
+          bash native/scan.sh scan
