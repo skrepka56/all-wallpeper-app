@@ -329,6 +329,7 @@ impl Gallery{
             Dialog::Lists=>("Playlists",345.),
             Dialog::Add=>("Add to or remove from a playlist",345.),
             Dialog::Settings=>("Settings",427.),
+            Dialog::Online=>("Online live wallpaper search",740.),
             Dialog::Discover=>("Live wallpapers",680.),
             Dialog::Live=>("Live wallpapers · frame-rust",435.),
             Dialog::Filter=>("Filter by format",240.),
@@ -374,6 +375,7 @@ impl Gallery{
                         });
                         if let Some(folder)=picked{self.open(folder);}
                     }
+                    Dialog::Online=>self.online_panel(ui),
                     Dialog::Discover=>self.motion_panel(ui),
                     Dialog::Live=>self.frame_panel(ui),
                     Dialog::Settings=>{

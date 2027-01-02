@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import tempfile
+import online_motion
 from subprocess import TimeoutExpired
 
 from PySide6.QtCore import Qt, QTimer, QUrl
@@ -84,6 +85,7 @@ class Library(QDialog):
         self.show_file = action("Open folder", lambda: QDesktopServices.openUrl(
             QUrl.fromLocalFile(str(self.folder))))
         action("Player settings", self.settings)
+        action("Online search…", self.online)
         self.links = QLabel('More sources in browser: <a style="color:#69ccfa" href="https://science.nasa.gov/svs/moon-phases-loop/">NASA</a>'
                             ' · <a style="color:#69ccfa" href="https://motionbgs.com/">MotionBGs</a>'
                             ' · <a style="color:#69ccfa" href="https://wallsflow.com/">WallsFlow</a> · Check usage rights before import.')
@@ -159,6 +161,11 @@ class Library(QDialog):
             self.refresh("Started playback. Use Player settings to stop.")
         except (OSError, RuntimeError, ValueError, TimeoutError, TimeoutExpired) as exc:
             self.refresh(str(exc))
+
+    def online(self):
+        if not hasattr(self,"online_dialog"):
+            self.online_dialog=online_motion.Online(self.owner)
+        self.online_dialog.exec()
 
     def settings(self):
         self.owner.live_settings()

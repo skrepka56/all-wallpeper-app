@@ -23,7 +23,14 @@ function Invoke-CheckedProcess([string]$Program, [string]$Arguments) {
 $quiet = "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"
 Invoke-CheckedProcess $setup "$quiet /DIR=`"$target`""
 if ((Get-FileHash $installed).Hash -ne (Get-FileHash $portable).Hash) { throw "Binary mismatch" }
+Invoke-CheckedProcess $installed "--installed-check"
 Invoke-CheckedProcess $installed "--smoke-test"
+$portableDir = Join-Path $env:RUNNER_TEMP ("Wallpaper Portable " + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $portableDir | Out-Null
+$renamed = Join-Path $portableDir "Renamed wallpaper.exe"
+Copy-Item $portable $renamed
+Invoke-CheckedProcess $renamed "--portable-check"
+if (!(Test-Path (Join-Path $portableDir "All-Wallpaper-$Edition-Data"))) { throw "Missing portable data directory" }
 Invoke-CheckedProcess (Join-Path $target "unins000.exe") $quiet
 if (Test-Path $installed) { throw "The program was not removed" }
 Write-Output "PASS $Edition portable, setup, installed launch and uninstall"

@@ -99,5 +99,28 @@ class DownloadTests(unittest.TestCase):
                 self.assertFalse(dest.exists())
 
 
+class OnlineTests(unittest.TestCase):
+    def test_safety_and_urls(self):
+        import online_motion as online
+        self.assertFalse(online.safe("https://upload.wikimedia.org@evil.org"))
+        self.assertTrue(online.external_url(2, "a&b").endswith("a%26b"))
+        self.assertTrue(online.silent_mp4((Path(__file__).resolve().parents[2] / "motion/orbit.mp4").read_bytes()))
+        self.assertFalse(online.silent_mp4(b"not a video"))
+        with patch.object(online, "fetch") as fetch:
+            with self.assertRaises(ValueError):
+                online.download({"allowed":False}, self.root if hasattr(self, "root") else Path("."))
+            fetch.assert_not_called()
+
+class PortableTests(unittest.TestCase):
+    def test_rename_and_setup_marker(self):
+        import portable
+        with TemporaryDirectory() as tmp:
+            exe=Path(tmp)/"Renamed app.exe"
+            self.assertEqual(portable.portable_root(exe,True,True),Path(tmp)/"All-Wallpaper-Python-Data")
+            self.assertIsNone(portable.portable_root(exe,False,True))
+            self.assertIsNone(portable.portable_root(exe,True,False))
+            (Path(tmp)/"All-Wallpaper-Python.installed").write_text(portable.MARKER)
+            self.assertIsNone(portable.portable_root(exe,True,True))
+
 if __name__ == "__main__":
     unittest.main()

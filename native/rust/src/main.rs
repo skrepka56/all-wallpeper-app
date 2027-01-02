@@ -4,6 +4,7 @@ mod catalog;
 mod install;
 mod frame_live;
 mod motion;
+mod online_motion;
 mod theme;
 mod view;
 
@@ -26,7 +27,7 @@ const TYPES:[&str;6]=["All formats","JPEG","PNG","WebP","Under 1 MiB","Local fil
 const PLACEMENTS:[&str;3]=["Fill","Fit","Original"];
 const PAGE_CACHE:usize=64;
 #[derive(PartialEq,Eq,Clone,Copy)]
-enum Dialog { Discover,Albums,Settings,Live,Filter,Sort,Placement,Confirm,Lists,Add,Delete }
+enum Dialog { Online,Discover,Albums,Settings,Live,Filter,Sort,Placement,Confirm,Lists,Add,Delete }
 enum Message {
     Catalog(Result<Catalog,String>),
     Album(Folder,Result<Vec<Photo>,String>),
@@ -37,7 +38,7 @@ enum Message {
 }
 struct Original { path:String,raw:Arc<Vec<u8>>,texture:TextureHandle,size:(u32,u32) }
 struct Gallery {
-    motion:motion::Library,live:frame_live::Session,
+    online:online_motion::Online,motion:motion::Library,live:frame_live::Session,
     ctx:Context, agent:ureq::Agent, tx:Sender<Message>,rx:Receiver<Message>,
     cat:Catalog, state:State,tab:usize,album:Option<Folder>,album_photos:Vec<Photo>,
     filter:usize,sort:usize,query:String,album_query:String,page:usize,filtered:Vec<Photo>,
@@ -61,7 +62,7 @@ impl Gallery {
         theme::init(ctx);
         let (tx,rx)=channel();
         let mut ui=Self{
-            motion:motion::Library::default(),live:frame_live::Session::new(),
+            online:online_motion::Online::default(),motion:motion::Library::default(),live:frame_live::Session::new(),
             ctx:ctx.clone(),agent:catalog::network(),tx,rx,
             cat:catalog::parse(BUNDLED).expect("bundled catalog"),
             state:if test {State{scale:1,..Default::default()}} else {State::read()},
@@ -293,6 +294,9 @@ fn smoke_test(){
     let mut gallery=Gallery::new(&ctx,true,true);
     assert!(!gallery.filtered.is_empty()||!gallery.cat.folders.is_empty());
     assert!(catalog::decode(ICON).is_ok());
+    gallery.dialog=Some(Dialog::Online);
+    assert!(!ctx.run(RawInput::default(),|ctx|gallery.render(ctx)).shapes.is_empty());
+    gallery.dialog=None;
     for (w,h) in [(1280.,720.),(960.,620.)]{
         let input=RawInput{screen_rect:Some(theme::rect(0.,0.,w,h)),..Default::default()};
         let output=ctx.run(input,|ctx|gallery.render(ctx));
@@ -300,6 +304,23 @@ fn smoke_test(){
     }
 }
 fn main()->eframe::Result{
+    if cfg!(windows) {
+        let mode=catalog::portable_root().and_then(|p|{if let Some(folder)=&p{catalog::check_portable(folder)?;}Ok(p)});
+        match mode{
+            Ok(p)=>{
+                if std::env::args_os().any(|v|v=="--portable-check"){assert!(p.is_some());return Ok(())}
+                if std::env::args_os().any(|v|v=="--installed-check"){assert!(p.is_none());return Ok(())}
+            },
+            Err(e)=>{
+                rfd::MessageDialog::new().set_title("Portable storage unavailable")
+                    .set_description(format!("The data folder beside this EXE is not writable. Move the portable app to a writable folder. No AppData fallback.
+{e}"))
+                    .set_level(rfd::MessageLevel::Error).show();
+                std::process::exit(1);
+            }
+        }
+    }
+
     if std::env::args_os().any(|v|v=="--smoke-test"){smoke_test();return Ok(());}
     let test=std::env::args_os().any(|v|v=="--window-test");
     let logo=image::load_from_memory(ICON).expect("icon").into_rgba8();

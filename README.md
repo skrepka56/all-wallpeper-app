@@ -42,6 +42,22 @@ Click **Live** in the top bar on Windows or Linux (Python and Rust). Pick a titl
 - Six original loops from [this project](motion) are served from a pinned GitHub revision. [Moon Phases Loop](https://science.nasa.gov/svs/moon-phases-loop/) downloads directly from NASA (Goddard Scientific Visualization Studio / Ernie Wright). If a provider replaces a file, the app rejects the new bytes until the catalog is updated. [Credits](THIRD_PARTY.md#motion-catalog).
 - The other source links open websites, not additional in-app downloads. Check each site’s terms and use **Settings → Live wallpapers → Play local video or image** for permitted local files. This curated set is not a mirror of Frame’s Discover feeds or Steam Workshop.
 
+### Windows Portable storage
+
+The single Windows Portable EXE stores the app's settings, favorites, playlists, persistent cache, saved wallpapers and Motion downloads under `All-Wallpaper-Python-Data` or `All-Wallpaper-Rust-Data` beside the executable. Renaming the executable does not change the mode. Put the application in a writable directory; it displays an error instead of silently using AppData if the portable folder is unwritable. Setup puts an edition-specific marker beside the executable and keeps its existing AppData storage. Install 2.3.0 over earlier Setup versions to receive this marker. Existing AppData is not migrated or deleted by Portable. Linux and Frame's separate storage are unchanged. Explicit Save As destinations remain your choice.
+
+### Search online sources
+
+Choose **Live → Online search…** and select a provider. The catalog sends only the search terms to the selected source; no account or API key is required. Existing offline animated previews and the seven-item curated catalog remain available.
+
+- **NASA:** video search and still preview; download only explicitly silent, eligible material. A bounded MP4 is checked for video-only tracks before saving. NASA sometimes lists a silent clip whose encoded media contains an audio track; it is rejected. Consult NASA's media guidelines and the original item. Prefix the NASA search with `svs:` (e.g. `svs:Moon Phases Loop`) for live results from NASA Science's SVS archive; the reviewed Moon Phases Loop item supports a pinned-hash download, while other SVS results link to the source.
+- **Wikimedia Commons:** video search, still preview and open-license metadata; downloads require public domain, CC0, CC BY or CC BY-SA, a supported video format, video-only metadata, an available provider SHA-1, and no listed restrictions. The original is checked against the provider digest. If the Action API search is busy, a separate official REST search provides up to 100 hits, in pages of 12.
+- **Wallhaven:** official keyless SFW static-image search with thumbnails, pagination and original web links; no direct download via the live catalog because individual image rights are not established.
+- **MotionBGs / Steam Workshop:** the keyword is passed to the provider's browser search. Downloads and subscriptions remain on the respective site; Wallpaper Engine content may require Steam and ownership.
+- **WallsFlow:** the site refused automated access during testing. Use the clearly labeled browser web search restricted to the WallsFlow domain. No scraped catalog or automatic download.
+
+Source links open your browser. The online still previews are not moving-video previews. Direct media downloads are limited to 128 MiB, use HTTPS to a fixed provider allowlist, and never overwrite files. An attribution JSON (title, creator, terms, source and download URL, local SHA-256) is saved beside each eligible file in the existing data directory under `Motion/Online`. **Apply saved video** rechecks the local file and requires the separately installed Frame. Unsupported, unclear, or failed requests remain in the search window. No automatic playback, audio extraction or installation.
+
 ### Set up the player
 
 Both desktop editions can use [frame-rust 3.9.1](https://github.com/aliumutidiz/frame-rust/releases/tag/v3.9.1) as a separate player. Static wallpapers, browsing and playlists still work without it. The existing Portable, Setup, AppImage and DEB packages do not bundle Frame or install it for you.

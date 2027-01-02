@@ -114,6 +114,7 @@ impl Default for Library {
 
 impl Gallery {
     pub(super) fn motion_panel(&mut self, ui: &mut Ui) {
+        if ui.button("Online search…").clicked(){self.dialog=Some(Dialog::Online);}
         let m = &mut self.motion;
         if let Some(rx) = &m.pending {
             match rx.try_recv() {

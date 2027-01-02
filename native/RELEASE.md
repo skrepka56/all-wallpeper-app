@@ -1,4 +1,12 @@
-## All Wallpaper 2.2.0
+## All Wallpaper 2.3.0
+
+### Portable Windows storage
+
+Both Windows Portable editions now keep app data in edition-specific directories beside the EXE, even if renamed. Setup retains its existing AppData storage. No automatic migration or fallback from Portable to AppData.
+
+### Search six online sources
+
+Open **Live → Online search…** in both Windows/Linux editions. NASA and Wikimedia Commons offer live video search, still previews and eligible silent-video downloads with attribution; Wallhaven offers SFW static previews and source links. MotionBGs and Steam Workshop open provider keyword searches in a browser; WallsFlow opens a site-restricted web search because direct access is unavailable. The existing seven animated previews and download catalog remain intact. See the README for license, size, API and playback limitations.
 
 ### Download live wallpapers in the app
 
@@ -14,7 +22,7 @@ Open **Settings → Live wallpapers** in the Python or Rust edition. Install [Fr
 - Choose video scaling and sound. Use **Stop playback** to stop the player started by All Wallpaper. The separate Frame manager controls its own sessions.
 - On Linux, check [Wayland and desktop requirements](https://github.com/aliumutidiz/frame-rust/blob/v3.9.1/docs/linux/USER_GUIDE.md). On Windows, verify Frame separately: its 3.9.1 binaries are unsigned.
 
-Playback depends on the external player, codecs and desktop setup. Read the [setup instructions](https://github.com/skrepka56/all-wallpaper-app/blob/v2.2.0/README.md#live-wallpapers-optional-desktop) before testing. No live playback was added to Android, iOS or the web edition.
+Playback depends on the external player, codecs and desktop setup. Read the [setup instructions](https://github.com/skrepka56/all-wallpaper-app/blob/v2.3.0/README.md#live-wallpapers-optional-desktop) before testing. No live playback was added to Android, iOS or the web edition.
 
 The Android package and signing certificate, desktop application IDs and local preference keys stay the same. Install the matching edition over your existing copy. Earlier releases retain their original filenames and signatures.
 
@@ -36,6 +44,6 @@ Use **Browse** to explore collections. Preview is a simulation inside the app. Y
 
 ## Verification
 
-Every listed package, the catalog tools, Rust dependency notices and checksum list have detached OpenPGP signatures. See [verification instructions](https://github.com/skrepka56/all-wallpaper-app/blob/v2.2.0/native/SECURITY.md). The Windows builds have no Authenticode publisher certificate. Browsers and operating systems may still warn about downloaded files.
+Every listed package, the catalog tools, Rust dependency notices and checksum list have detached OpenPGP signatures. See [verification instructions](https://github.com/skrepka56/all-wallpaper-app/blob/v2.3.0/native/SECURITY.md). The Windows builds have no Authenticode publisher certificate. Browsers and operating systems may still warn about downloaded files.
 
 The app code is MIT licensed. Wallpaper rights remain with the creators.

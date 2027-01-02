@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 from install import apply
 import frame_live
 import motion
+import portable
 
 
 BASE = Path(__file__).resolve().parent
@@ -40,7 +41,7 @@ API = "https://api.github.com/repos/skrepka56/all-wallpaper/git/trees/"
 RAW = "https://raw.githubusercontent.com/skrepka56/all-wallpaper/main/"
 MIB = 1024 * 1024
 MAX_IMAGE = 40 * MIB
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 SIZES = ((5, 4), (4, 3), (3, 3), (2, 2))
 ACCENT = "#69ccfa"
 CENTER = Qt.AlignmentFlag.AlignCenter
@@ -580,7 +581,8 @@ class Gallery(QWidget):
         self.resize(1380, 665)
         self.setWindowIcon(QIcon(str(BASE / "icon.png")))
         self.setStyleSheet(STYLE)
-        self.directory = Path(QStandardPaths.writableLocation(
+        self.portable = portable.root()
+        self.directory = self.portable or Path(QStandardPaths.writableLocation(
             QStandardPaths.StandardLocation.AppLocalDataLocation))
         self.fav_file = self.directory / "favorites.json"
         self.prefs_file = self.directory / "library.json"
@@ -595,8 +597,9 @@ class Gallery(QWidget):
         self.network = QNetworkAccessManager(self)
         if not offline:
             cache = QNetworkDiskCache(self.network)
-            cache.setCacheDirectory(str(Path(QStandardPaths.writableLocation(
-                QStandardPaths.StandardLocation.CacheLocation)) / "images"))
+            cache.setCacheDirectory(str((self.portable / "Cache" if self.portable else
+                                         Path(QStandardPaths.writableLocation(
+                                             QStandardPaths.StandardLocation.CacheLocation))) / "images"))
             cache.setMaximumCacheSize(128 * MIB)
             self.network.setCache(cache)
         self.requests = {}
@@ -846,7 +849,7 @@ class Gallery(QWidget):
         if self.offline and kind != "probe":
             return
         request = QNetworkRequest(QUrl(url))
-        request.setRawHeader(b"User-Agent", b"AllWallpaper/2.2.0")
+        request.setRawHeader(b"User-Agent", b"AllWallpaper/2.3.0")
         request.setTransferTimeout(30000)
         if kind == "motion":
             request.setAttribute(QNetworkRequest.Attribute.RedirectPolicyAttribute,
@@ -1556,6 +1559,11 @@ def smoke_test(app, window):
         assert not library.preview.pixmap().isNull()
         assert not library.apply.isEnabled()
     library.timer.stop()
+    from online_motion import Online
+    search = Online(window)
+    assert search.provider.count() == 6
+    assert not search.get.isEnabled()
+    search.timer.stop()
     assert not window.requests
     assert window.title.y() >= window.picture.geometry().bottom()
     new = [["nested/coast.png", 1100, "Coast"], ["Beach.jpg", 1100, ""]]
@@ -1627,6 +1635,20 @@ if __name__ == "__main__":
     app.setApplicationDisplayName("All Wallpaper")
     app.setApplicationVersion(VERSION)
     app.setStyle("Fusion")
+    try:
+        portable_folder = portable.root()
+        if "--portable-check" in sys.argv or "--installed-check" in sys.argv:
+            assert bool(portable_folder) == ("--portable-check" in sys.argv)
+            if portable_folder:
+                portable.check(portable_folder)
+            sys.exit(0)
+        if portable_folder and not check:
+            portable.check(portable_folder)
+    except (OSError, UnicodeError) as exc:
+        QMessageBox.critical(None, "Portable storage unavailable",
+                             "The data folder beside this EXE is not writable. "
+                             "Move the portable app to a writable folder. No AppData fallback.\n"+str(exc))
+        sys.exit(1)
     win = Gallery(offline=check or live)
     win.show()
     if check:

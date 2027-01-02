@@ -75,7 +75,7 @@ fn parse_folder(folder: &Folder, bytes: &[u8]) -> Result<Vec<Photo>,String> {
 pub fn network() -> ureq::Agent {
     ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(10))
         .timeout(Duration::from_secs(40)).redirects(0)
-        .user_agent("All-Wallpaper-Rust/2.2.0").build()
+        .user_agent("All-Wallpaper-Rust/2.3.0").build()
 }
 fn remote(agent: &ureq::Agent, url: &str, max: usize) -> Result<Vec<u8>,String> {
     let response = agent.get(url).call().map_err(|e| match e {
@@ -142,7 +142,24 @@ pub fn load_image(agent: &ureq::Agent, item:&Photo, full:bool) -> Result<Decoded
     Ok(Decoded { pixels,dimensions,original: if full {bytes} else {vec![]} })
 }
 
+pub fn mode_for(exe:&Path, windows:bool)->std::io::Result<Option<PathBuf>>{
+    if !windows{return Ok(None)}
+    let root=exe.parent().ok_or_else(||std::io::Error::other("Executable folder missing"))?;
+    let marker=root.join("All-Wallpaper-Rust.installed");
+    if marker.is_file()&&fs::read_to_string(&marker)?.trim()=="All Wallpaper installed edition v1"{return Ok(None)}
+    Ok(Some(root.join("All-Wallpaper-Rust-Data")))
+}
+pub fn portable_root()->std::io::Result<Option<PathBuf>>{
+    if cfg!(windows){mode_for(&std::env::current_exe()?,true)}else{Ok(None)}
+}
+pub fn check_portable(folder:&Path)->std::io::Result<()>{
+    fs::create_dir_all(folder)?;
+    let probe=folder.join(format!(".write-check-{}",std::process::id()));
+    let file=fs::OpenOptions::new().write(true).create_new(true).open(&probe)?;
+    drop(file);fs::remove_file(probe)
+}
 pub fn folder() -> PathBuf {
+    if let Some(p)=portable_root().expect("storage mode validated at launch"){return p}
     dirs::data_local_dir().unwrap_or_else(std::env::temp_dir).join("AllWallpeperRust")
 }
 #[derive(Default,Deserialize,Serialize)]
@@ -196,6 +213,18 @@ pub fn frame(source:DynamicImage, target:(u32,u32),placement:usize) -> DynamicIm
 }
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn portable_rename_and_marker(){
+        use super::*;
+        let folder=std::env::temp_dir().join(format!("aw-portable-test-{}",std::process::id()));
+        fs::create_dir(&folder).unwrap();
+        let exe=folder.join("Renamed app.exe");
+        assert_eq!(mode_for(&exe,true).unwrap(),Some(folder.join("All-Wallpaper-Rust-Data")));
+        assert_eq!(mode_for(&exe,false).unwrap(),None);
+        fs::write(folder.join("All-Wallpaper-Rust.installed"),"All Wallpaper installed edition v1").unwrap();
+        assert_eq!(mode_for(&exe,true).unwrap(),None);
+        fs::remove_dir_all(folder).unwrap();
+    }
     use super::*;
     #[test]
     fn prevents_escape() {

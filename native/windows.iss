@@ -33,6 +33,7 @@ RestartApplications=no
 Name: "desktopicon"; Description: "Create a desktop shortcut"; Flags: unchecked
 [Files]
 Source: "..\dist\{#Base}-Portable.exe"; DestDir: "{app}"; DestName: "{#Program}"; Flags: ignoreversion
+Source: "installed.marker"; DestDir: "{app}"; DestName: "All-Wallpaper-{#Edition}.installed"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "..\THIRD_PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
