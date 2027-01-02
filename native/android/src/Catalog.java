@@ -10,6 +10,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.*;
 import org.json.JSONArray;
+import org.json.JSONObject;
 import org.json.JSONException;
 
 final class Catalog {
@@ -26,10 +27,10 @@ final class Catalog {
             String base = path.substring(path.lastIndexOf('/') + 1);
             this.title = name.isEmpty() ? base.substring(0, Math.max(0, base.lastIndexOf('.'))).replace('_',' ') : name;
         }
-        String source() { return path.split("/", 2)[0].replace("--", " / "); }
+        String source() { return path.contains("/") ? path.split("/", 2)[0].replace("--", " / ") : "Library"; }
         String size() {
-            return bytes >= MB ? String.format(Locale.getDefault(), "%.1f МБ", bytes / (double) MB)
-                : ((bytes + 1023) / 1024) + " КБ";
+            return bytes >= MB ? String.format(Locale.getDefault(), "%.1f MB", bytes / (double) MB)
+                : ((bytes + 1023) / 1024) + " KB";
         }
         JSONArray json() { return new JSONArray().put(path).put(bytes).put(title); }
         static Photo from(JSONArray entry) throws JSONException {
@@ -38,7 +39,7 @@ final class Catalog {
     }
 
     static final class Listing {
-        final Map<String, String> folders = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        final Map<String, String> folders = new TreeMap<>();
         final List<Photo> photos = new ArrayList<>();
         boolean partial;
     }
@@ -49,7 +50,7 @@ final class Catalog {
             || e instanceof java.net.NoRouteToHostException || e instanceof TransientHttpFailure;
     }
     private static final class TransientHttpFailure extends IOException {
-        TransientHttpFailure(int status) { super("GitHub временно недоступен (" + status + ")."); }
+        TransientHttpFailure(int status) { super("GitHub is temporarily unavailable (" + status + ")."); }
     }
 
     private static HttpURLConnection open(String address) throws IOException {
@@ -57,13 +58,15 @@ final class Catalog {
         HttpURLConnection c = (HttpURLConnection)new URL(address).openConnection();
         c.setConnectTimeout(12000);
         c.setReadTimeout(22000);
-        c.setRequestProperty("User-Agent", "All-Wallpeper-Android/1.2");
+        if (address.endsWith("/catalog.json") || address.equals(API + "main"))
+            c.setRequestProperty("Cache-Control", "no-cache");
+        c.setRequestProperty("User-Agent", "All-Wallpeper-Android/2.0");
         try {
             int status = c.getResponseCode();
-            if (status == 403 || status == 429) throw new IOException("GitHub временно ограничил запросы. Повторите позже.");
-            if (status == 404) throw new IOException("Файл не найден. Обновите список коллекций.");
+            if (status == 403 || status == 429) throw new IOException("GitHub request limit reached. Please try again later.");
+            if (status == 404) throw new IOException("File not found. Refresh the library.");
             if (status == 502 || status == 503 || status == 504) throw new TransientHttpFailure(status);
-            if (status != 200) throw new IOException("GitHub ответил кодом " + status + ".");
+            if (status != 200) throw new IOException("GitHub returned status " + status + ".");
             return c;
         } catch (IOException ex) {
             c.disconnect();
@@ -77,10 +80,43 @@ final class Catalog {
             && !p.startsWith("/") && !p.startsWith(".") && !p.contains("/.") && !p.contains("//");
     }
 
+    // Validate paths before resolving them against the fixed repository URL.
+    static Listing read(InputStream stream) throws IOException, JSONException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        byte[] buf = new byte[16384];
+        int length;
+        while ((length = stream.read(buf)) != -1) {
+            if (bytes.size() + length > 12 * MB) throw new IOException("The catalog is too large.");
+            bytes.write(buf, 0, length);
+        }
+        JSONObject json = new JSONObject(bytes.toString("UTF-8"));
+        Listing result = new Listing();
+        JSONArray folders = json.getJSONArray("folders");
+        JSONArray choices = json.getJSONArray("chosen");
+        for (int i = 0; i < folders.length(); i++) {
+            JSONObject item = folders.getJSONObject(i);
+            String name = item.getString("path"), sha = item.getString("sha");
+            if (!name.isEmpty() && !name.startsWith(".") && !name.contains("/") && sha.matches("[a-f0-9]{40,64}"))
+                result.folders.put(name, sha);
+        }
+        for (int i = 0; i < choices.length(); i++) {
+            Photo p = Photo.from(choices.getJSONArray(i));
+            if (p.bytes > 0 && isPhoto(p.path)) result.photos.add(p);
+        }
+        return result;
+    }
+
+    static Listing latest() throws IOException, JSONException {
+        HttpURLConnection c = open(RAW + ".wallpeper/catalog.json");
+        try (InputStream stream = c.getInputStream()) {
+            return read(stream);
+        } finally { c.disconnect(); }
+    }
+
     // Read the directory listing as a stream. No checkout and no file bodies.
     static Listing list(String folder, String sha) throws IOException {
         boolean root = folder.isEmpty();
-        if (!root && !sha.matches("[0-9a-f]{40,64}")) throw new IOException("Обновите список коллекций.");
+        if (!root && !sha.matches("[0-9a-f]{40,64}")) throw new IOException("Please refresh the library.");
         HttpURLConnection c = open(API + (root ? "main" : sha + "?recursive=1"));
         Listing result = new Listing();
         try (JsonReader json = new JsonReader(new InputStreamReader(c.getInputStream(), "UTF-8"))) {
@@ -109,10 +145,10 @@ final class Catalog {
                             }
                         }
                         json.endObject();
-                        if (root && type.equals("tree") && path.contains("--") && !path.contains("/")) {
+                        if (root && type.equals("tree") && !path.startsWith(".") && !path.contains("/")) {
                             result.folders.put(path, hash);
-                        } else if (!root && type.equals("blob") && !mode.equals("120000") && bytes > 0 && isPhoto(path)) {
-                            if (result.photos.size() < 50000) result.photos.add(new Photo(folder + "/" + path, bytes, ""));
+                        } else if (type.equals("blob") && !mode.equals("120000") && bytes > 0 && isPhoto(path)) {
+                            if (result.photos.size() < 50000) result.photos.add(new Photo(root ? path : folder + "/" + path, bytes, ""));
                             else result.partial = true;
                         }
                     }
@@ -127,7 +163,7 @@ final class Catalog {
     // Buffer a single file on private temporary storage, then sample before decoding.
     static Bitmap image(File cache, Photo photo, boolean thumbnail) throws IOException {
         long limit = (thumbnail ? 3L : 100L) * MB;
-        if (photo.bytes > limit) throw new IOException("Изображение слишком большое для просмотра на устройстве.");
+        if (photo.bytes > limit) throw new IOException("This image is too large for this device.");
         File file = File.createTempFile("wall-", ".part", cache);
         try {
             HttpURLConnection c = open(RAW + Uri.encode(photo.path, "/"));
@@ -137,7 +173,7 @@ final class Catalog {
                 int n;
                 while ((n = stream.read(data)) != -1) {
                     if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
-                    if ((length += n) > limit) throw new IOException("Файл слишком большой.");
+                    if ((length += n) > limit) throw new IOException("The file is too large.");
                     dst.write(data, 0, n);
                 }
             } finally { c.disconnect(); }
@@ -145,7 +181,7 @@ final class Catalog {
             opts.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(file.getPath(), opts);
             int w = opts.outWidth, h = opts.outHeight;
-            if (w <= 0 || h <= 0) throw new IOException("Не удалось прочитать изображение.");
+            if (w <= 0 || h <= 0) throw new IOException("Unable to read the image.");
             long maxPixels = thumbnail ? 280000 : Math.min(10000000, Runtime.getRuntime().maxMemory() / 24);
             int factor = 1;
             while ((long) (w / factor) * (h / factor) > maxPixels || (Math.max(w,h) / factor) > (thumbnail ? 1024 : 8192))
@@ -153,10 +189,10 @@ final class Catalog {
             opts.inJustDecodeBounds = false;
             opts.inSampleSize = factor;
             Bitmap bitmap = BitmapFactory.decodeFile(file.getPath(), opts);
-            if (bitmap == null) throw new IOException("Этот формат недоступен на устройстве.");
+            if (bitmap == null) throw new IOException("This device cannot open this image format.");
             return bitmap;
         } catch (OutOfMemoryError ex) {
-            throw new IOException("Недостаточно памяти для этого изображения.");
+            throw new IOException("Insufficient memory to open this image.");
         } finally { file.delete(); }
     }
 }

@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
-# Package the self-contained PyInstaller executable on Ubuntu x86_64.
+# Package either desktop executable on Ubuntu x86_64.
 # Run from the repository root after building the Linux executable.
 set -euo pipefail
 umask 022
-name=all-wallpeper
+edition=${1:-Python}
+case $edition in
+  Python) name=all-wallpeper ;;
+  Rust) name=all-wallpeper-rust ;;
+  *) echo 'Expected Python or Rust' >&2; exit 2 ;;
+esac
 version=$(sed -e "s/^v//" native/release.txt)
-bin="$PWD/dist/All-Wallpeper-Linux-x86_64"
+bin="$PWD/dist/All-Wallpeper-$edition-Linux-x86_64"
 icon="$PWD/native/desktop/icon.png"
-deb="$PWD/dist/All-Wallpeper-Linux-amd64.deb"
+deb="$PWD/dist/All-Wallpeper-$edition-Linux-amd64.deb"
 image="$bin.AppImage"
 [[ $(uname -m) == x86_64 && -x "$bin" && -s "$icon" ]]
 file "$bin" | grep -E 'ELF 64-bit.*x86-64'
@@ -27,22 +32,23 @@ install -d "$pkg/$apps" "$pkg/DEBIAN"
 cat > "$pkg/$apps/$name.desktop" <<DESKTOP
 [Desktop Entry]
 Version=1.0
-Name=All Wallpeper
+Name=All Wallpeper $edition Edition
 GenericName=Wallpaper Gallery
-GenericName[ru]=Галерея обоев
 Comment=Browse collections and set the desktop background
-Comment[ru]=Выбирайте обои из коллекций и меняйте фон рабочего стола
 Exec=$name
 Icon=$name
 Type=Application
 Terminal=false
 Categories=Graphics;Viewer;
 Keywords=wallpapers;desktop;background;
-Keywords[ru]=обои;изображения;рабочий стол;фон;
 X-AppImage-Version=$version
 DESKTOP
 desktop-file-validate "$pkg/$apps/$name.desktop"
-cat > "$pkg/DEBIAN/control" <<CONTROL
+deps='ca-certificates, libc6 (>= 2.34), libstdc++6, libgl1, libegl1, libglib2.0-0, libdbus-1-3, libfontconfig1, libx11-xcb1, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-keysyms1, libxcb-image0, libxcb-render-util0, libxcb-randr0, libxcb-shape0, libxcb-xfixes0, libxcb-sync1, libxrender1, libsm6, libice6, libssl3'
+if [[ $edition == Rust ]]; then
+    deps='ca-certificates, libc6 (>= 2.34), libgcc-s1, libgl1, libegl1, libx11-6, libxkbcommon0, libxcb1, libwayland-client0, libxrandr2, libxcursor1, libxi6, libx11-xcb1'
+fi
+cat > "$pkg/DEBIAN/control"  <<CONTROL
 Package: $name
 Version: $version
 Architecture: amd64
@@ -50,12 +56,12 @@ Maintainer: All Wallpeper Project
 Section: graphics
 Priority: optional
 Installed-Size: $(du -sk "$pkg/usr" | cut -f1)
-Depends: ca-certificates, libc6 (>= 2.34), libstdc++6, libgl1, libegl1, libglib2.0-0, libdbus-1-3, libfontconfig1, libx11-xcb1, libxkbcommon-x11-0, libxcb-cursor0, libxcb-icccm4, libxcb-keysyms1, libxcb-image0, libxcb-render-util0, libxcb-randr0, libxcb-shape0, libxcb-xfixes0, libxcb-sync1, libxrender1, libsm6, libice6, libssl3
+Depends: $deps
 Recommends: libglib2.0-bin
 Suggests: xfconf, plasma-workspace
-Description: Desktop wallpaper gallery for all-wallpeper
+Description: All Wallpeper ($edition Edition)
  Browse remote image collections and apply individual wallpapers without
- cloning the full repository. Includes the Python and Qt runtime.
+ cloning the full repository. Includes the $edition desktop client.
 CONTROL
 dpkg-deb --root-owner-group -Zgzip -z1 --build "$pkg" "$deb"
 dpkg-deb --info "$deb"
@@ -95,6 +101,7 @@ cat > "$app/AppRun" <<'RUN'
 set -eu
 exec "$(dirname "$0")/usr/bin/all-wallpeper" "$@"
 RUN
+sed -i "s|/usr/bin/all-wallpeper|/usr/bin/$name|" "$app/AppRun"
 chmod 755 "$app/AppRun"
 
 # The PyInstaller archive is already compressed. Avoid a second heavy pass.

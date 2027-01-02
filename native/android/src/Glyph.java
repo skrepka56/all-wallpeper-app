@@ -6,7 +6,8 @@ import android.graphics.drawable.Drawable;
 // Icons share a 24-unit grid. No icon fonts or external resources.
 final class Glyph extends Drawable {
     static final int GRID=0, FOLDER=1, HEART=2, SEARCH=3, ADJUST=4,
-        DOWN=5, BACK=6, CROP=7, CLOSE=8, LIKED=9;
+        DOWN=5, BACK=6, CROP=7, CLOSE=8, LIKED=9, STAR=10, STARRED=11, LIST=12,
+        MORE=13, PERSON=14, PHONE=15, CHECK=16, REFRESH=17;
     private final int kind;
     private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
@@ -25,6 +26,15 @@ final class Glyph extends Drawable {
             path.cubicTo(17.5f, -1.6f, 26.7f, 6.4f, 20.2f, 13);
             path.close();
             if (kind == LIKED) pen.setStyle(Paint.Style.FILL_AND_STROKE);
+        } else if (kind == STAR || kind == STARRED) {
+            for (int i=0;i<10;i++) {
+                double a = (i-2.5)*Math.PI/5;
+                float r = i%2==0 ? 10.7f : 5.3f;
+                float x = 12+r*(float)Math.cos(a), y = 12+r*(float)Math.sin(a);
+                if (i==0) path.moveTo(x,y); else path.lineTo(x,y);
+            }
+            path.close();
+            if (kind == STARRED) pen.setStyle(Paint.Style.FILL_AND_STROKE);
         } else if (kind == FOLDER) {
             path.moveTo(2, 4); path.lineTo(9, 4); path.lineTo(12, 7);
             path.lineTo(22, 7); path.lineTo(22, 20); path.lineTo(2, 20); path.close();
@@ -37,8 +47,25 @@ final class Glyph extends Drawable {
         c.scale(b.width()/24f, b.height()/24f);
         switch (kind) {
             case GRID:
-                for (int x : new int[]{3,14}) for (int y : new int[]{3,14}) c.drawRect(x,y,x+7,y+7,pen);
+                for (int x : new int[]{3,14}) for (int y : new int[]{3,14}) c.drawRoundRect(x,y,x+7,y+7,2,2,pen);
                 break;
+            case PERSON:
+                c.drawCircle(12,7,4.5f,pen);
+                c.drawArc(3,13,21,29,180,180,false,pen); c.drawLine(3,21,21,21,pen); break;
+            case MORE:
+                for (int i=5;i<=19;i+=7) c.drawCircle(12,i,1,pen); break;
+            case CHECK:
+                c.drawLine(3,12,9,18,pen); c.drawLine(9,18,21,5,pen); break;
+            case PHONE:
+                c.drawRoundRect(6,2,18,22,2,2,pen); c.drawLine(11,19,13,19,pen); break;
+            case LIST:
+                for (int i=5;i<=19;i+=7) {
+                    c.drawLine(8,i,22,i,pen); c.drawLine(2,i,3,i,pen);
+                }
+                break;
+            case REFRESH:
+                c.drawArc(3,3,21,21,0,318,false,pen);
+                c.drawLine(14,6,20,6,pen); c.drawLine(20,6,20,1,pen); break;
             case SEARCH:
                 c.drawCircle(10,10,8,pen); c.drawLine(16,16,22,22,pen); break;
             case ADJUST:

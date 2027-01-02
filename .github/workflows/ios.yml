@@ -1,8 +1,6 @@
 name: iOS
 on:
-  push:
-    branches: [main]
-    paths: ['native/ios/**', 'native/catalog.json', 'LICENSE', '.github/workflows/ios.yml']
+  workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,7 +10,7 @@ concurrency:
 jobs:
   ios:
     if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
-    runs-on: macos-15-intel
+    runs-on: macos-26
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -49,7 +47,7 @@ jobs:
         run: bash native/ios/build.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: iOS-development-builds
+          name: final-iOS
           path: dist/All-Wallpeper-iOS-*.zip
           if-no-files-found: error
           compression-level: 0

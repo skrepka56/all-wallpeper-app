@@ -19,12 +19,12 @@ def _command(*args):
         result = subprocess.run(args, capture_output=True, check=True, timeout=18,
                                 text=True, errors="replace", env=env)
     except FileNotFoundError as exc:
-        raise RuntimeError("Не установлена системная утилита " + args[0]) from exc
+        raise RuntimeError("Required desktop tool is missing: " + args[0]) from exc
     except subprocess.TimeoutExpired as exc:
-        raise RuntimeError("Нет ответа от " + args[0]) from exc
+        raise RuntimeError("No response from " + args[0]) from exc
     except subprocess.CalledProcessError as exc:
         detail = (exc.stderr or exc.stdout or "").strip()[:320]
-        raise RuntimeError(f"Ошибка {args[0]} ({exc.returncode}). {detail}") from exc
+        raise RuntimeError(f"Error from {args[0]} ({exc.returncode}). {detail}") from exc
     return result.stdout.splitlines()
 
 
@@ -47,7 +47,7 @@ def _linux(path):
         query = ("xfconf-query", "-c", "xfce4-desktop")
         keys = [k for k in _command(*query,"-l") if k.startswith("/backdrop/") and k.endswith("/last-image")]
         if not keys:
-            raise RuntimeError("Сначала задайте фон в настройках Xfce.")
+            raise RuntimeError("Set a background once in Xfce settings first.")
         for key in keys:
             _command(*query, "-p", key, "-s", str(path))
     elif "mate" in session:
@@ -56,21 +56,21 @@ def _linux(path):
         schema = "org.cinnamon.desktop.background" if "cinnamon" in session else "org.gnome.desktop.background"
         keys = _command("gsettings", "list-keys", schema)
         if "picture-uri" not in keys:
-            raise RuntimeError("Системная настройка picture-uri не найдена.")
+            raise RuntimeError("System setting picture-uri is unavailable.")
         for key in ("picture-uri", "picture-uri-dark"):
             if key in keys:
                 _command("gsettings", "set", schema, key, path.as_uri())
     else:
-        raise RuntimeError("Выберите сохранённый файл в настройках фона. Поддерживаются GNOME, KDE Plasma, Xfce, Cinnamon и MATE.")
+        raise RuntimeError("Choose the saved file in desktop settings. Automatic setup supports GNOME, KDE Plasma, Xfce, Cinnamon and MATE.")
 
 
 def apply(path: Path):
     path = Path(path).resolve(strict=True)
     if not path.is_file():
-        raise ValueError("Файл обоев недоступен.")
+        raise ValueError("Wallpaper file unavailable.")
     if sys.platform == "win32":
         _windows(path)
     elif sys.platform.startswith("linux"):
         _linux(path)
     else:
-        raise RuntimeError("Эта система не поддерживается.")
+        raise RuntimeError("Unsupported operating system.")

@@ -1,5 +1,4 @@
 """Only runs on the test emulator created for this build."""
-import json
 import os
 from pathlib import Path
 import re
@@ -26,11 +25,12 @@ def capture(name):
     deadline = time.monotonic() + 52
     while time.monotonic() < deadline:
         nodes = screen()
-        photos = [n for n in nodes if n.get('content-desc', '').startswith('Открыть ')]
+        photos = [n for n in nodes if n.get('content-desc', '').startswith('Open ')]
         missing = [n.get('text', '') for n in nodes if
-                   n.get('text', '').startswith(('Открыть фото', 'Загрузка'))]
-        if len(photos) >= (12 if name == 'gallery' else 7) and not missing:
-            print('PASS loaded previews', name, len(photos), flush=True)
+                   n.get('text', '').startswith(('Tap to load', 'Loading'))]
+        ready = any(n.get('text') == 'Set wallpaper' and n.get('enabled') == 'true' for n in nodes)
+        if not missing and ((name == 'gallery' and len(photos) >= 6) or (name == 'preview' and ready)):
+            print('PASS loaded', name, flush=True)
             break
         time.sleep(1)
     else:
@@ -72,40 +72,47 @@ def open_preview():
     # On a cold AVD the first tap can be lost while the grid is laid out.
     # Only retry the gallery action, never the confirmation or wallpaper change.
     for attempt in range(3):
-        find('Открыть Синие горы', 'Синие горы')
+        find('Open Japanese Lanterns', 'Japanese Lanterns')
         for _ in range(3):
             time.sleep(1)
             nodes = screen()
-            if any(n.get('content-desc') == 'Назад' or n.get('text') in
-                   ('Установить обои', 'Попробовать снова') for n in nodes):
+            if any(n.get('content-desc') == 'Back' or n.get('text') in
+                   ('Set wallpaper', 'Retry') for n in nodes):
                 return
-        if not any(n.get('content-desc') == 'Открыть Синие горы' for n in nodes):
+        if not any(n.get('content-desc') == 'Open Japanese Lanterns' for n in nodes):
             raise AssertionError('Gallery and preview both missing')
         print('Still on gallery after tap', attempt + 1, flush=True)
     raise AssertionError('Wallpaper card did not open')
 
-find('Подборки',tap=False)
-find('Избранное',tap=False)
+find('Collections',tap=False)
+find('Favorites',tap=False)
+find('Playlists',tap=False)
+find('Filters',tap=False)
 capture('gallery')
 open_preview()
-# Exercise the real filmstrip, the favourite toggle and the crop controls.
-photos = json.loads((Path(__file__).resolve().parents[1] / "catalog.json").read_text())["chosen"]
-find('Открыть ' + photos[4][2])
-find(f'05 / {len(photos):02d}',tap=False)
-find('Кадрировать', tap=False)
+find('Japanese Lanterns',tap=False)
 capture('preview')
-find('В избранное')
-find('Убрать из избранного')
-# The filmstrip keeps the selected thumbnail centred when possible.
-find('Открыть ' + photos[2][2])
-find('Открыть ' + photos[0][2])
-find('Кадрировать')
-find('Сбросить')
-find('Готово')
-find('Установить обои')
-find('Главный экран')
+find('Add to favorites')
+find('Remove from favorites')
+find('Crop')
+find('Reset')
+find('Done')
+find('Try for a minute')
+# The in-app trial is visual only. Close early without changing system state.
+for _ in range(8):
+    matches = [n for n in screen() if n.get('text', '').startswith('End preview')]
+    if matches:
+        x,y,X,Y = map(int,re.findall(r'\d+',matches[0].get('bounds')))
+        adb('input','tap',(x+X)//2,(y+Y)//2)
+        break
+    time.sleep(1)
+else:
+    raise AssertionError('Trial controls missing')
+find('Destination')
+find('Home screen')
+find('Set wallpaper')
 print("System before", wallpaper(),flush=True)
-find('Установить','android:id/button1')
+find('Apply','android:id/button1')
 # Read the numeric system result, independent of any UI activity restarts.
 for i in range(30):
     log = adb('logcat','-d','-s','AllWallpeper:I')

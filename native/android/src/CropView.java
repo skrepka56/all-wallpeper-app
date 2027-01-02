@@ -55,8 +55,7 @@ final class CropView extends ImageView {
                 return true;
             }
         });
-        setOnClickListener(v -> { fit = !fit; update(); });
-        setContentDescription("Примерка. Коснитесь для просмотра целиком, смахните для смены обоев");
+        setContentDescription("Tap to view the full image. Swipe to change wallpaper.");
     }
     void photo(Bitmap bitmap) {
         if (bitmap != null) bitmap.setDensity(Bitmap.DENSITY_NONE);
@@ -71,6 +70,7 @@ final class CropView extends ImageView {
         fit = false; update();
     }
     void edit(boolean mode) { editing = mode; fit = false; update(); }
+    void fit(boolean value) { fit = value; update(); }
     private float cropWidth() { return Math.min(width, height*display.x/(float)display.y)/zoom; }
     private float cropHeight() { return Math.min(height, width*display.y/(float)display.x)/zoom; }
     Rect crop() {
@@ -109,7 +109,7 @@ final class CropView extends ImageView {
     }
     @Override protected void onDraw(Canvas c) {
         super.onDraw(c);
-        if (fit || width == 0 || window.isEmpty()) return;
+        if (!editing || fit || width == 0 || window.isEmpty()) return;
         if (editing) {
             c.save();
             c.clipOutRect(window);

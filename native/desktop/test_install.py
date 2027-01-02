@@ -7,7 +7,7 @@ import install
 
 class TestWallpaper(TestCase):
     def setUp(self):
-        self.path = Path(__file__).resolve().parent / 'путь с пробелами & sun.jpg'
+        self.path = Path(__file__).resolve().parent / 'naïve folder with spaces & sun.jpg'
         mock = patch.object(install, "_command", return_value=[])
         self.command = mock.start()
         self.addCleanup(mock.stop)

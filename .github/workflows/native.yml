@@ -16,8 +16,11 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2025, ubuntu-22.04]
+        edition: [Rust, Python]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 22
+    timeout-minutes: 38
+    env:
+      GALLERY_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -27,33 +30,93 @@ jobs:
           python-version: '3.12'
       - name: Install Linux build dependencies
         if: runner.os == 'Linux'
-        run: bash native/linux-deps.sh
-      - name: Build and launch the packaged application
-        env:
-          GALLERY_SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
+        run: bash native/linux-deps.sh ${{ matrix.edition }}
+      - name: Test and package Python Edition
+        if: matrix.edition == 'Python'
         run: |
           python -m pip install --only-binary=:all: -r native/desktop/requirements.txt
           python native/desktop/test_install.py
           python native/desktop/pack.py
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
+      - name: Cache Rust dependencies
+        if: matrix.edition == 'Rust'
+        id: rust-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          name: previews-${{ runner.os }}
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            native/rust/target/release
+          key: rust-2-${{ runner.os }}-${{ hashFiles('native/rust/Cargo.toml') }}
+      - name: Resolve and compile Rust Edition
+        if: matrix.edition == 'Rust'
+        working-directory: native/rust
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc --version
+          if [[ ! -f Cargo.lock ]]; then cargo generate-lockfile; fi
+          cargo test --locked --release
+          cargo build --locked --release
+      - name: Save Rust dependencies
+        if: always() && matrix.edition == 'Rust' && steps.rust-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            native/rust/target/release
+          key: ${{ steps.rust-cache.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && matrix.edition == 'Rust' && runner.os == 'Linux'
+        with:
+          name: rust-dependencies
+          path: native/rust/Cargo.lock
+          if-no-files-found: error
+      - name: Launch Rust Edition
+        if: matrix.edition == 'Rust'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            bin="dist/All-Wallpeper-Rust-Windows-x64-Portable.exe"
+            cp native/rust/target/release/all-wallpeper-rust.exe "$bin"
+          else
+            bin="dist/All-Wallpeper-Rust-Linux-x86_64"
+            cp native/rust/target/release/all-wallpeper-rust "$bin"
+            LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a -s "-screen 0 1600x900x24" "$bin" --window-test
+            test -s screenshots/gallery.png
+          fi
+          "$bin" --smoke-test
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && (runner.os == 'Linux' || matrix.edition == 'Python')
+        with:
+          name: previews-${{ runner.os }}-${{ matrix.edition }}
           path: screenshots/*.png
           if-no-files-found: warn
           retention-days: 14
+      - name: Test Windows installation and removal
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe") -and !(Get-Command ISCC.exe -ErrorAction SilentlyContinue)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "Missing installer compiler" }
+          }
+          ./native/package-windows.ps1 -Edition ${{ matrix.edition }}
       - name: Test DEB and AppImage
         if: runner.os == 'Linux'
-        run: bash native/package-linux.sh
+        run: bash native/package-linux.sh ${{ matrix.edition }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: final-${{ runner.os }}
+          name: final-${{ runner.os }}-${{ matrix.edition }}
           path: |
             dist/*.exe
             dist/*.deb
             dist/*.AppImage
           if-no-files-found: error
           compression-level: 0
+          retention-days: 3
   build-android:
     if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
     runs-on: ubuntu-24.04
@@ -133,74 +196,3 @@ jobs:
           path: screenshots/*.png
           if-no-files-found: warn
           retention-days: 14
-  scan:
-    needs: [desktop, sign-android]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - name: Install ClamAV and refresh definitions before fetching packages
-        run: bash native/scan.sh prepare
-      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
-        with:
-          pattern: final-*
-          path: packages
-          merge-multiple: true
-      - name: Scan five packages locally and record SHA-256
-        run: bash native/scan.sh scan
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: scanned
-          path: packages/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
-  sign-release:
-    needs: [scan, emulator]
-    environment: release-signing
-    runs-on: ubuntu-24.04
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - name: Install OpenPGP dependencies
-        run: |
-          sudo apt-get -q -o Acquire::Retries=3 update
-          sudo apt-get install -y --no-install-recommends libbcpg-java libbcprov-java libbcutil-java
-      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
-        with:
-          name: scanned
-          path: packages
-      - name: Sign the checked files and verify every detached signature
-        env:
-          RELEASE_KEY_B64: ${{ secrets.RELEASE_KEY_B64 }}
-        run: bash native/sign-release.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: signed-release
-          path: packages/
-          if-no-files-found: error
-          compression-level: 0
-          retention-days: 3
-  publish:
-    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
-    needs: sign-release
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
-        with:
-          name: signed-release
-          path: packages
-      - name: Verify all signatures again and publish once
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash native/release.sh

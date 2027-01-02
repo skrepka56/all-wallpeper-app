@@ -5,7 +5,7 @@ from pathlib import Path
 from importlib.metadata import distribution
 
 win = sys.platform == "win32"
-target = "All-Wallpeper-Windows-x64" if win else "All-Wallpeper-Linux-x86_64"
+target = "All-Wallpeper-Python-Windows-x64-Portable" if win else "All-Wallpeper-Python-Linux-x86_64"
 base = Path("native/desktop")
 cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
        "--onefile", "--windowed", "--noupx", "--name", target,
