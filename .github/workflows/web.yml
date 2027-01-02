@@ -2,7 +2,7 @@ name: Web gallery
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'test.html', 'desktop.py', 'test_desktop.py', '.github/workflows/web.yml']
+    paths: ['index.html', 'test.html', 'desktop.py', 'test_desktop.py']
   workflow_call:
   workflow_dispatch:
 permissions:
@@ -49,6 +49,12 @@ jobs:
               driver.get("http://127.0.0.1:8118/index.html")
               WebDriverWait(driver, 60).until(lambda b: b.execute_script(
                   'return Array.from(document.querySelectorAll(".tile img")).filter(i=>i.naturalWidth>0).length>=10'))
+              WebDriverWait(driver, 30).until(lambda b: "Checking" not in b.find_element(By.ID, "status").text)
+              driver.execute_async_script('''
+                  const ready = arguments[0];
+                  Promise.allSettled(Array.from(document.querySelectorAll(".tile img"), img => img.decode()))
+                      .then(() => requestAnimationFrame(() => requestAnimationFrame(() => ready(true))));
+              ''')
               driver.save_screenshot("web.png")
           PY
           mkdir -p dist

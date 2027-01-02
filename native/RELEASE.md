@@ -1,26 +1,25 @@
-## Галерея 1.2.1
+## All Wallpeper 2.0
 
-Исправлена загрузка миниатюр при медленном подключении к сети на Android. Добавлена проверка сетки и ленты на эмуляторе перед публикацией.
+A new dark gallery with edge-to-edge photos, clearer selection, favorites and a one-minute preview. The live catalog follows new uploads and folders in [all-wallpeper](https://github.com/skrepka56/all-wallpeper). No collection download is required.
 
-На первом экране помещаются 12 обоев. Откройте снимок и переключайтесь по ленте миниатюр. Попробуйте пятый кадр «Японские фонари».
-
-- **Android** — три колонки, листание свайпом, избранное и кадрирование под пропорции телефона.
-- **Windows и Linux** — широкий просмотр, полноэкранный режим и управление стрелками. При установке доступны три режима размещения.
-- **iOS 16+** — [экспериментальный проект для Xcode](https://github.com/skrepka56/all-wallpeper-app/tree/v1.2.1/native/ios). Установка на устройство требует подписи Apple. Файлы ниже предназначены для других платформ.
-
-Сборка для просмотра и установки обоев из [all-wallpeper](https://github.com/skrepka56/all-wallpeper). Скачайте один файл для своей системы. Коллекции и изображения подгружаются по мере просмотра.
-
-| Система | Как запустить |
+| Device | Choose a file |
 | --- | --- |
-| Windows 10 и 11, x64 | Откройте **All-Wallpeper-Windows-x64.exe**. Установка Python не требуется. Подписи издателя Authenticode нет. |
-| Android 8 и новее | Для телефона выберите **All-Wallpeper-Android.apk**. Файл AAB предназначен для разработчиков. |
-| Linux x86_64 | Разрешите запуск **All-Wallpeper-Linux-x86_64.AppImage** как программы и откройте его. |
-| Debian и Ubuntu amd64 | Установите **All-Wallpeper-Linux-amd64.deb** и найдите All Wallpeper в меню приложений. |
+| Windows x64 | Pick **Rust** or **Python**. Run **Portable.exe** directly, or use **Setup.exe** for installation, shortcuts and an uninstaller. |
+| Linux x86-64 | Pick **Rust** or **Python**. Make the **AppImage** executable, or install the **DEB** on a compatible Debian or Ubuntu system. |
+| Android 8+ | Install **All-Wallpeper-Android.apk**. The AAB is for distribution tooling. |
+| Browser | Download **All-Wallpeper-Web.html** and open it in a browser. |
+| iOS developers | **Simulator.zip** is for Xcode Simulator. **Unsigned.zip** needs Apple signing before device installation. |
 
-**Android.** APK можно установить поверх 1.1.0 и 1.2.0. Приложение использует тот же сертификат и идентификатор `app.allwallpeper.gallery`. Версия 1.0.0 устанавливалась отдельно. Для перехода с неё сохраните избранное вручную.
+Rust Edition uses egui. Python Edition uses Qt and includes the interpreter. Both desktop editions can be installed side by side and keep their own settings.
 
-**Проверка файлов.** GitHub Actions запускает приложения, проверяет смену обоев в эмуляторе Android и сканирует пять пакетов локально с помощью ClamAV. К каждому файлу и списку контрольных сумм SHA256SUMS.txt прилагается отдельная подпись OpenPGP с расширением .asc. Для проверки используйте открытый ключ All-Wallpeper-public.asc и [инструкцию](https://github.com/skrepka56/all-wallpeper-app#проверка-загрузки).
+Use **Browse** to explore collections. Preview is a simulation inside the app. Your wallpaper changes only after you confirm. On iOS, save the image to Photos and choose it in system settings.
 
-Браузер может предупредить о скачивании APK или EXE из интернета. Подпись OpenPGP проверяет происхождение файла и не заменяет системную проверку. При обнаружении угрозы или несовпадении контрольной суммы не запускайте файл.
+## For maintainers
 
-Код приложения распространяется по [лицензии MIT](https://github.com/skrepka56/all-wallpeper-app/blob/v1.2.1/LICENSE). [Условия для обоев и сторонних библиотек](https://github.com/skrepka56/all-wallpeper-app/blob/v1.2.1/THIRD_PARTY.md).
+[Catalog tools](https://github.com/skrepka56/all-wallpeper/tree/313643fa567e12574f08b7169ba0e787a2f40c35/.github) are included in **All-Wallpeper-Catalog-Tools.zip**. The archive contains the automatic indexer, tests, workflow, README and metadata. It excludes wallpapers and imported project snapshots. The app source is available from this release tag.
+
+## Verification
+
+Every listed package, the catalog tools, Rust dependency notices and checksum list have detached OpenPGP signatures. See [verification instructions](https://github.com/skrepka56/all-wallpeper-app/blob/v2.0.0/native/SECURITY.md). The Windows builds have no Authenticode publisher certificate. Browsers and operating systems may still warn about downloaded files.
+
+The app code is MIT licensed. Wallpaper rights remain with the creators.

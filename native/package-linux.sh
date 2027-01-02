@@ -58,7 +58,7 @@ Priority: optional
 Installed-Size: $(du -sk "$pkg/usr" | cut -f1)
 Depends: $deps
 Recommends: libglib2.0-bin
-Suggests: xfconf, plasma-workspace
+Suggests: xfconf, plasma-workspace, xdg-desktop-portal
 Description: All Wallpeper ($edition Edition)
  Browse remote image collections and apply individual wallpapers without
  cloning the full repository. Includes the $edition desktop client.

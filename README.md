@@ -1,122 +1,84 @@
 <div align="center">
+<img src="native/desktop/icon.png" width="84" alt="All Wallpeper">
+<h1>All Wallpeper</h1>
 
-<img src="native/desktop/icon.png" width="72" alt="Логотип All Wallpeper">
+Browse a wallpaper collection, try an image on your screen and keep the one you like.
 
-# All Wallpeper
-
-**[64 коллекции обоев](https://github.com/skrepka56/all-wallpeper) для Android, Windows и Linux**
-
-[Скачать приложение](https://github.com/skrepka56/all-wallpeper-app/releases/latest) · [Установка](#как-установить-обои) · [Авторы изображений](https://github.com/skrepka56/all-wallpeper#все-источники)
+[Download](#download) · [Wallpaper library](https://github.com/skrepka56/all-wallpeper) · [Latest release](https://github.com/skrepka56/all-wallpeper-app/releases/latest) · [Verify files](native/SECURITY.md)
 
 </div>
 
-Выберите фон и примерьте его под свой экран. На телефоне листайте обои свайпом, на компьютере — стрелками. Картинки загружаются по мере просмотра. Весь репозиторий с обоями скачивать не нужно.
+![All Wallpeper desktop gallery with the Blue Mountains wallpaper selected](docs/screenshots/linux.jpg)
 
-<div align="center">
-  <a href="docs/screenshots/android.jpg"><img src="docs/screenshots/android.jpg" alt="Галерея Android" width="19%"></a>
-  <a href="docs/screenshots/phone.jpg"><img src="docs/screenshots/phone.jpg" alt="Просмотр на Android" width="19%"></a>
-  <a href="docs/screenshots/windows.jpg"><img src="docs/screenshots/windows.jpg" alt="Лента и примерка обоев в Windows" width="58%"></a>
-</div>
+## Download
 
-## Скачать 1.2.1
+Both desktop editions work independently. **Rust Edition** uses egui and has a smaller download. **Python Edition** uses Qt and includes Python. You can install both editions on one computer.
 
-Скачайте один файл для своей системы из GitHub Releases.
-
-| Система | Загрузка | Запуск |
+| Platform | Rust Edition | Python Edition |
 | --- | --- | --- |
-| Windows 10 и 11, x64 | [EXE](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.2.1/All-Wallpeper-Windows-x64.exe) | Запустите скачанный файл. Это портативная версия без отдельного установщика. |
-| Android 8.0 и новее | [APK](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.2.1/All-Wallpeper-Android.apk) | Скачайте APK на телефон. При переходе с 1.0.0 сначала прочитайте примечание ниже. |
-| Linux x86_64 | [AppImage](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.2.1/All-Wallpeper-Linux-x86_64.AppImage) | В свойствах файла разрешите его запуск как программы и откройте двойным щелчком. |
-| Ubuntu и Debian, amd64 | [DEB](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.2.1/All-Wallpeper-Linux-amd64.deb) | Откройте пакет в менеджере приложений. После установки найдите All Wallpeper в меню. |
+| Windows x64 · Portable | [Single EXE](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Rust-Windows-x64-Portable.exe) | [Single EXE](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Python-Windows-x64-Portable.exe) |
+| Windows x64 · Setup | [Installer](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Rust-Windows-x64-Setup.exe) | [Installer](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Python-Windows-x64-Setup.exe) |
+| Linux x86-64 · Portable | [AppImage](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Rust-Linux-x86_64.AppImage) | [AppImage](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Python-Linux-x86_64.AppImage) |
+| Linux amd64 · Debian and Ubuntu | [DEB](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Rust-Linux-amd64.deb) | [DEB](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Python-Linux-amd64.deb) |
 
-[Контрольные суммы SHA-256](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.2.1/SHA256SUMS.txt) · [Сборки и проверки](https://github.com/skrepka56/all-wallpeper-app/actions/workflows/native.yml)
+- **Windows** · Run Portable directly. Setup lets you choose an installation folder and adds a Start menu entry and uninstaller. Both use local storage for settings, cached images and the applied wallpaper.
+- **Linux** · Mark the AppImage executable or install the local DEB with your package manager. Wallpaper integration supports GNOME, KDE Plasma, Xfce, Cinnamon and MATE when their desktop tools are installed. For other environments, save the image and select it in desktop settings.
+- **Android 8 and later** · [Download the signed APK](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Android.apk). The [AAB](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Android.aab) is for distribution tools.
+- **Browser** · [Download Web Edition](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Web.html) and open the HTML file. Save a wallpaper and set it using your device settings.
+- **iPhone and iPad** · [Developer builds](native/ios/README.md) include a Simulator archive and an unsigned device build. Sign the device build with Apple credentials before installing it. Export to Photos and choose the wallpaper in Settings.
 
-**Android.** Установите APK поверх версии 1.1.0 или 1.2.0. Подпись и идентификатор `app.allwallpeper.gallery` сохранены. Версия 1.0.0 ставилась отдельно, избранное из неё придётся перенести вручную. Файл [AAB](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.2.1/All-Wallpeper-Android.aab) предназначен для разработчиков. У приложения два разрешения — доступ в интернет и смена обоев.
+Each release includes [SHA-256 checksums](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/SHA256SUMS.txt) and detached OpenPGP signatures. Windows builds do not have an Authenticode publisher certificate. See [how to verify a download](native/SECURITY.md) before installing.
 
-**iPhone и iPad.** Для iOS 16 и новее доступен [проект SwiftUI](./native/ios) для самостоятельной сборки в Xcode. [Сборки GitHub Actions](https://github.com/skrepka56/all-wallpeper-app/actions/workflows/ios.yml) предназначены для разработки. На физическом устройстве нужна подпись Apple. Приложение сохраняет картинку в «Фото». Выберите её в разделе «Настройки» → «Обои» → «Добавить новые обои».
+## Pick a wallpaper
 
-**Windows.** В этой версии у EXE нет подписи издателя Authenticode. Браузер или SmartScreen могут показать предупреждение при скачивании и запуске. Если защита сообщает об угрозе, оставьте её включённой и не запускайте файл.
+1. Start in **Library** or open **Browse** to choose a collection. On Android use the folder icon.
+2. Search the current collection, filter by file type or size, or save an image to Favorites or a playlist.
+3. Choose a wallpaper and check the framing. **Try for a minute** opens a timed preview inside the app. Closing it leaves your system wallpaper unchanged.
+4. Confirm **Set wallpaper** to apply it. On Android you can choose the home screen, lock screen or both.
 
-## Проверка загрузки
+<p align="center">
+<img src="docs/screenshots/android.jpg" width="35%" alt="Android gallery and filters">
+&nbsp;&nbsp;
+<img src="docs/screenshots/phone.jpg" width="35%" alt="Wallpaper placement, crop and screen selection on Android">
+</p>
 
-Браузер и операционная система могут предупредить о файле, полученном вне магазина приложений. Не отключайте защиту. При сообщении о конкретной угрозе остановите установку.
+<details>
+<summary>More desktop screenshots</summary>
 
-Перед выпуском GitHub Actions проверяет пять пакетов с помощью ClamAV. Каждому пакету и файлу SHA256SUMS.txt соответствует подпись OpenPGP с расширением `.asc`. Для проверки подписи скачайте нужный пакет, его подпись и [открытый ключ](https://github.com/skrepka56/all-wallpeper-app/releases/download/v1.2.1/All-Wallpeper-public.asc). Сверьте отпечаток ключа перед проверкой подписи.
+### Windows · Python Edition
 
-- Отпечаток OpenPGP — `E03B05FAC12174E349948CAEC922C4B4C687ADC5`.
-- SHA-256 сертификата Android — `fcbe47bd991120042a5cb0725f4efd0c5b5d7450a42145eeee4d5fe0231ae332`.
+![Windows gallery](docs/screenshots/windows.jpg)
 
-В Linux перейдите в папку с загрузками. Первая команда выводит отпечаток. Выполните следующие две команды, только если он совпал с опубликованным.
+### Linux · Rust Edition
 
-```sh
-gpg --show-keys --fingerprint All-Wallpeper-public.asc
-gpg --import All-Wallpeper-public.asc
-gpg --verify All-Wallpeper-Linux-x86_64.AppImage.asc All-Wallpeper-Linux-x86_64.AppImage
-```
+![Rust gallery](docs/screenshots/rust.jpg)
 
-Для Windows сравните результат команды PowerShell с опубликованной суммой SHA-256 для EXE.
+</details>
 
-```powershell
-Get-FileHash -Algorithm SHA256 .\All-Wallpeper-Windows-x64.exe
-```
+## How new images appear
 
-Если отпечаток или контрольная сумма не совпадают либо проверка подписи завершается ошибкой, не используйте этот файл. [Как устроена подпись и сборка](./native/SECURITY.md).
+The app checks the [live catalog](https://github.com/skrepka56/all-wallpeper/blob/main/.wallpeper/catalog.json) at launch and on refresh. It requests a folder's file list when you open the collection. Visible previews use individual GitHub files. Large images may show a placeholder until selected. You never need to clone the wallpaper repository.
 
-## Как установить обои
+To publish more wallpapers, follow [Add wallpapers](https://github.com/skrepka56/all-wallpeper#add-wallpapers). Upload files to the collection's main branch, wait for the catalog workflow and refresh the gallery. Both READMEs stay current without editing them or releasing a new app.
 
-На главном экране «Все обои» показана стартовая подборка из 12 обоев. Пятый кадр — [«Японские фонари»](https://github.com/skrepka56/all-wallpeper/blob/main/dharmx--walls/unsorted/a_group_of_lanterns_from_a_building.jpg). Для доступа к остальным альбомам откройте «Подборки» на телефоне или список рядом с названием приложения на компьютере.
+## Privacy and storage
 
-### Android
+No gallery account, tracking service or separate website is required. Network requests for the catalog and images go to GitHub. Favorites, playlists and settings stay on your device. Local imports stay local. Web imports last until you close the tab. GitHub caching and rate limits can delay refreshes. Keep the file used as your desktop background in place.
 
-1. Откройте снимок. Смахните его в сторону или нажмите на другую миниатюру внизу. Касание большой фотографии переключает масштаб просмотра.
-2. Для точного кадрирования нажмите кнопку в центре нижней панели. Переместите изображение, измените масштаб двумя пальцами и нажмите «Готово».
-3. Нажмите **Установить**, выберите главный экран, экран блокировки или оба сразу и подтвердите замену.
+## Build from source
 
-Удерживайте миниатюру или нажмите на сердце в просмотре, чтобы добавить обои в избранное. Нажмите на счётчик кадров, чтобы посмотреть источник и размер файла.
+Download the app source from a release or clone this repository. Use a clean environment and run commands at the repository root.
 
-### Windows и Linux
-
-Выберите изображение, сравните соседние кадры по ленте миниатюр и нажмите **Установить обои**. Режим «Заполнить» обрезает края по центру под пропорции монитора. «Вписать» сохраняет весь кадр и добавляет чёрные поля. «Оригинал» оставляет исходные пропорции и передаёт размещение операционной системе.
-
-| Клавиши | Действие |
+| Component | Start or build |
 | --- | --- |
-| Ctrl + F | Поиск в открытой подборке |
-| ← и → | Предыдущие или следующие обои |
-| F11 | Полноэкранный просмотр |
-| Esc | Выход из полноэкранного режима или возврат в галерею |
+| Rust desktop | `cargo run --locked --release --manifest-path native/rust/Cargo.toml` |
+| Python desktop | With Python 3.12, run `python -m pip install -r native/desktop/requirements.txt`, then `python native/desktop/main.py`. Package with `python native/desktop/pack.py`. |
+| Android | Use Java 17 and Android SDK 35 with `bash native/android/build.sh`. Local output is unsigned. |
+| iOS | Open the [Xcode project](native/ios/README.md) on macOS. |
+| Web | Open `index.html` directly. For responsive tests, run `python -m http.server 8000 --bind 127.0.0.1` and visit `http://127.0.0.1:8000/test.html`. |
 
-На компьютере приложение сохраняет выбранный фон в каталоге данных All Wallpeper. Оставьте этот файл на месте, чтобы рабочий стол мог читать его после перезагрузки. Смена фона может затронуть сразу несколько мониторов и обе темы оформления.
+See the [release workflow](.github/workflows/native.yml) for platform dependencies, packaging and tests. Windows installers use Inno Setup 6. Linux packages are built on Ubuntu 22.04. The optional [desktop helper](desktop.py) applies an existing local image.
 
-### Linux
+## License and credits
 
-![Галерея на Linux](./docs/screenshots/linux.jpg)
-
-Приложение работает через системные утилиты рабочего стола. Для GNOME, Cinnamon и MATE используется `gsettings`, для KDE Plasma — `plasma-apply-wallpaperimage`, для Xfce — `xfconf-query`. Для AppImage без FUSE можно воспользоваться режимом извлечения.
-
-```sh
-chmod +x All-Wallpeper-Linux-x86_64.AppImage
-./All-Wallpeper-Linux-x86_64.AppImage --appimage-extract-and-run
-```
-
-## Как работает загрузка
-
-Приложение читает список папок ветки `main` и запрашивает перечень файлов только для открытой коллекции. Для превью загружаются отдельные изображения с GitHub. На компьютере на странице до 12 миниатюр. На телефоне загружаются видимые миниатюры и соседние кадры ленты. Оригиналы большого размера открываются по нажатию. Для доступа к файлам нужен интернет. Регистрация и токен GitHub не требуются.
-
-- **Windows и Linux** — автоматические превью до 4 МиБ, отдельные файлы до 32 МиБ и 50 мегапикселей. Дисковый кэш до 128 МиБ.
-- **Android** — автоматические превью до 3 МиБ, отдельные файлы до 100 МиБ. Размер декодированного изображения зависит от доступной памяти. Кэш до 80 МиБ.
-- **iOS** — автоматические превью до 3 МиБ, отдельные файлы до 32 МиБ и 60 мегапикселей. При сохранении WebP преобразуется в PNG.
-- **Форматы** — JPEG, PNG и WebP. В исходных папках могут встречаться служебные изображения. При временном ограничении GitHub повторите запрос позже.
-
-## Конфиденциальность
-
-Приложение запрашивает каталог и изображения с GitHub. Избранное и кэш сохраняются на устройстве. Синхронизации между устройствами нет. Встроенных рекламных или аналитических SDK нет.
-
-## Исходники
-
-[Проект iOS на SwiftUI](./native/ios) можно открыть в Xcode. [Приложение для компьютера](./native/desktop) использует Python и Qt. [Приложение для Android](./native/android) написано на Java и использует системный WallpaperManager. [Каталог](./native/catalog.json) содержит пути, размеры файлов и идентификаторы папок. Сборка и тесты описаны в [GitHub Actions](./.github/workflows/native.yml).
-
-Для [браузерной версии](./index.html) скачайте файл index.html. Избранное хранится в браузере отдельно от мобильной и настольной версий.
-
-## Лицензия
-
-Код приложения распространяется по [MIT](./LICENSE). Права на изображения остаются у их авторов. У библиотек, загрузчиков и других компонентов свои лицензии. См. [уведомления о сторонних материалах](./THIRD_PARTY.md) и [перечень источников обоев](https://github.com/skrepka56/all-wallpeper#все-источники).
+[MIT](LICENSE) covers this project's code and documentation. See [third-party notices](THIRD_PARTY.md) for runtime and library licenses. Wallpaper rights remain with their creators. The [collection directory](https://github.com/skrepka56/all-wallpeper#all-sources) links to upstream projects and usage terms.

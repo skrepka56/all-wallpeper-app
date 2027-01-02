@@ -1,4 +1,4 @@
-use image::{imageops, DynamicImage, GenericImageView, ImageFormat, ImageReader};
+use image::{imageops, DynamicImage, GenericImageView, ImageDecoder, ImageFormat, ImageReader};
 use serde::{Deserialize, Serialize};
 use std::{fs, io::{Cursor, Read}, path::{Path, PathBuf}, time::Duration};
 use url::Url;
@@ -116,7 +116,12 @@ pub fn decode(raw: &[u8]) -> Result<DynamicImage,String> {
     if w==0 || h==0 || w>16384 || h>16384 || w as u64 * h as u64 > 50_000_000 {
         return Err("Image exceeds the 50 MP limit".into());
     }
-    reader().decode().map_err(|_| "Cannot decode this image".into())
+    let mut decoder=reader().into_decoder().map_err(|_|"Cannot read this image")?;
+    if decoder.total_bytes()>256*1024*1024 {return Err("Image exceeds the decode limit".into());}
+    let orientation=decoder.orientation().ok();
+    let mut image=DynamicImage::from_decoder(decoder).map_err(|_|"Cannot decode this image")?;
+    if let Some(value)=orientation{image.apply_orientation(value);}
+    Ok(image)
 }
 pub struct Decoded {
     pub pixels: image::RgbaImage, pub dimensions: (u32,u32), pub original: Vec<u8>
@@ -143,7 +148,8 @@ pub fn folder() -> PathBuf {
 #[derive(Default,Deserialize,Serialize)]
 #[serde(default)]
 pub struct State {
-    pub favorites: Vec<Photo>, pub playlist: Vec<Photo>, pub imports: Vec<Photo>,
+    pub favorites: Vec<Photo>, pub playlists: std::collections::BTreeMap<String,Vec<Photo>>,
+    pub playlist_name:String, pub imports: Vec<Photo>,
     pub scale: usize, pub placement: usize
 }
 impl State {
@@ -151,10 +157,15 @@ impl State {
         let mut state: Self = fs::read(folder().join("library.json")).ok()
             .and_then(|v|serde_json::from_slice(&v).ok()).unwrap_or(Self {scale:1,..Default::default()});
         state.scale=state.scale.min(3); state.placement=state.placement.min(2);
-        for list in [&mut state.imports,&mut state.favorites,&mut state.playlist] {
+        if state.playlist_name.is_empty(){state.playlist_name="My playlist".to_string();}
+        state.playlists.entry(state.playlist_name.clone()).or_default();
+        for list in [&mut state.imports,&mut state.favorites].into_iter().chain(state.playlists.values_mut()) {
             list.retain(|item| item.valid());
         }
         state
+    }
+    pub fn playlist(&self)->&[Photo]{
+        self.playlists.get(&self.playlist_name).map(Vec::as_slice).unwrap_or_default()
     }
     pub fn save(&self) -> std::io::Result<()> {
         let dir=folder();
@@ -167,7 +178,13 @@ impl State {
 pub fn frame(source:DynamicImage, target:(u32,u32),placement:usize) -> DynamicImage {
     let (w,h)=(target.0.clamp(1,7680),target.1.clamp(1,4320));
     match placement {
-        0 => source.resize_to_fill(w,h,imageops::FilterType::Triangle),
+        0 => {
+            // Crop first. Expanding a tall panorama to fill a wide screen can exhaust memory.
+            let (ow,oh)=source.dimensions();
+            let cw=ow.min(((oh as f64*w as f64/h as f64).round() as u32).max(1));
+            let ch=oh.min(((ow as f64*h as f64/w as f64).round() as u32).max(1));
+            source.crop_imm((ow-cw)/2,(oh-ch)/2,cw,ch)
+        }
         1 => {
             let fit=source.resize(w,h,imageops::FilterType::Triangle);
             let mut out=image::RgbImage::new(w,h);
@@ -200,8 +217,9 @@ mod tests {
     fn sizing_and_safety() {
         for p in 0..3 {
             let dims=frame(DynamicImage::new_rgb8(10,20),(20,10),p).dimensions();
-            assert_eq!(dims,if p==2 {(10,20)} else {(20,10)});
+            assert_eq!(dims,[(10,5),(20,10),(10,20)][p]);
         }
+        assert_eq!(frame(DynamicImage::new_rgb8(1,16384),(3840,2160),0).dimensions(),(1,1));
         assert!(bounded(&[1u8,2,3][..],2).is_err());
         assert!(decode(b"no").is_err());
     }

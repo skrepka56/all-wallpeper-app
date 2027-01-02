@@ -2,13 +2,13 @@ name: iOS
 on:
   push:
     branches: [main]
-    paths: ["native/ios/**", ".github/workflows/ios.yml"]
+    paths: ["native/ios/**"]
   workflow_call:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   ios:

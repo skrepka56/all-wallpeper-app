@@ -37,7 +37,7 @@ if not CATALOG.exists():
 API = "https://api.github.com/repos/skrepka56/all-wallpeper/git/trees/"
 RAW = "https://raw.githubusercontent.com/skrepka56/all-wallpeper/main/"
 MIB = 1024 * 1024
-MAX_IMAGE = 32 * MIB
+MAX_IMAGE = 40 * MIB
 VERSION = "2.0.0"
 SIZES = ((5, 4), (4, 3), (3, 3), (2, 2))
 ACCENT = "#69ccfa"
@@ -76,7 +76,7 @@ QComboBox QAbstractItemView::item { min-height: 30px; }
 QPushButton#flat, QPushButton#tab, QPushButton#size {
     background: transparent; border: 1px solid transparent; padding: 2px;
 }
-QPushButton#tab { padding: 7px 14px; }
+QPushButton#tab { padding: 7px 14px; font-weight: bold; }
 QPushButton#float { background: rgba(5,11,19,155); padding: 1px; border: 1px solid rgba(220,235,250,55); }
 QPushButton:hover, QComboBox:hover, QPushButton#flat:hover, QPushButton#tab:hover,
 QPushButton#size:hover, QPushButton#float:hover { background: #334151; }
@@ -1226,7 +1226,7 @@ class Gallery(QWidget):
         self.filters.setText("  Filters")
         self.order.setCurrentIndex(0)
         self.open_section(0)
-        self.notice(f"Imported {count} of {len(paths)} files. Keep the originals in place. Maximum size 32 MB.")
+        self.notice(f"Imported {count} of {len(paths)} files. Keep the originals in place. Maximum size 40 MB.")
 
     def fill_lists(self, preferred=None):
         current = preferred or self.lists.currentText()

@@ -2,7 +2,7 @@ name: Native apps
 on:
   push:
     branches: [main]
-    paths: ['native/**', '!native/ios/**', '.github/workflows/native.yml']
+    paths: ['native/**', '!native/ios/**', '.github/workflows/native.yml', 'LICENSE', 'THIRD_PARTY.md']
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,15 +46,15 @@ jobs:
             ~/.cargo/registry/index
             ~/.cargo/registry/cache
             native/rust/target/release
-          key: rust-2-${{ runner.os }}-${{ hashFiles('native/rust/Cargo.toml') }}
-      - name: Resolve and compile Rust Edition
+          key: rust-2-${{ runner.os }}-${{ hashFiles('native/rust/Cargo.toml') }}-${{ hashFiles('native/rust/Cargo.lock') }}
+          restore-keys: rust-2-${{ runner.os }}-${{ hashFiles('native/rust/Cargo.toml') }}
+      - name: Compile Rust Edition with locked dependencies
         if: matrix.edition == 'Rust'
         working-directory: native/rust
         shell: bash
         run: |
           set -euo pipefail
           rustc --version
-          if [[ ! -f Cargo.lock ]]; then cargo generate-lockfile; fi
           cargo test --locked --release
           cargo build --locked --release
       - name: Save Rust dependencies
@@ -66,12 +66,6 @@ jobs:
             ~/.cargo/registry/cache
             native/rust/target/release
           key: ${{ steps.rust-cache.outputs.cache-primary-key }}
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && matrix.edition == 'Rust' && runner.os == 'Linux'
-        with:
-          name: rust-dependencies
-          path: native/rust/Cargo.lock
-          if-no-files-found: error
       - name: Launch Rust Edition
         if: matrix.edition == 'Rust'
         shell: bash
@@ -86,6 +80,8 @@ jobs:
             cp native/rust/target/release/all-wallpeper-rust "$bin"
             LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a -s "-screen 0 1600x900x24" "$bin" --window-test
             test -s screenshots/gallery.png
+            python native/rust-notices.py
+            python native/catalog-tools.py
           fi
           "$bin" --smoke-test
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -114,6 +110,8 @@ jobs:
             dist/*.exe
             dist/*.deb
             dist/*.AppImage
+            dist/*-Notices.zip
+            dist/*-Tools.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 3
@@ -196,3 +194,79 @@ jobs:
           path: screenshots/*.png
           if-no-files-found: warn
           retention-days: 14
+
+  web:
+    uses: ./.github/workflows/web.yml
+  ios:
+    uses: ./.github/workflows/ios.yml
+  scan:
+    needs: [desktop, sign-android, web, ios]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install ClamAV and refresh definitions before fetching packages
+        run: bash native/scan.sh prepare
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          pattern: final-*
+          path: packages
+          merge-multiple: true
+      - name: Scan the release files locally and record SHA-256
+        run: bash native/scan.sh scan
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: scanned
+          path: packages/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+  sign-release:
+    needs: [scan, emulator]
+    environment: release-signing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install OpenPGP dependencies
+        run: |
+          sudo apt-get -q -o Acquire::Retries=3 update
+          sudo apt-get install -y --no-install-recommends libbcpg-java libbcprov-java libbcutil-java
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: scanned
+          path: packages
+      - name: Sign the checked files and verify every detached signature
+        env:
+          RELEASE_KEY_B64: ${{ secrets.RELEASE_KEY_B64 }}
+        run: bash native/sign-release.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed-release
+          path: packages/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+  publish:
+    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
+    needs: sign-release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
+        with:
+          name: signed-release
+          path: packages
+      - name: Verify all signatures again and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash native/release.sh

@@ -7,6 +7,10 @@ impl Gallery{
             if self.preview.is_some(){self.finish_preview(false);}else{self.dialog=None;}
         }
         if self.preview.is_none() && self.dialog.is_none(){
+            if ctx.input(|i|i.modifiers.command && i.key_pressed(Key::R)){self.refresh();}
+            if ctx.input(|i|i.key_pressed(Key::F11)) && self.original.is_some() && !self.applying{
+                self.start_preview(false);
+            }
             let files=ctx.input(|i|i.raw.dropped_files.iter().filter_map(|d|d.path.clone()).collect());
             self.add(files);
         }
@@ -47,7 +51,11 @@ impl Gallery{
         for (i,name) in TABS.iter().enumerate(){
             let w=[108.,109.,124.,111.][i];
             if control(ui,rect(x,7.,w,36.),name,name,name,if self.tab==i{1}else{3}){
-                if i==1{self.dialog=Some(Dialog::Albums);}else{self.switch(i);}
+                match i{
+                    1=>self.dialog=Some(Dialog::Albums),
+                    3=>self.dialog=Some(Dialog::Lists),
+                    _=>self.switch(i),
+                }
             }
             x+=w+5.;
         }
@@ -68,14 +76,16 @@ impl Gallery{
         ui.painter().rect_filled(search,7,Color32::from_rgb(14,19,25));
         outline(ui.painter(),search,7,EDGE,1.);
         icon(ui.painter(),search.left_center()+vec2(18.,0.),"Search",MUTED);
-        if ui.put(rect(r.left()+34.,y+1.,w-41.,33.),TextEdit::singleline(&mut self.query)
-            .font(FontId::proportional(15.)).hint_text("Search").frame(false)).changed(){self.update_list();}
+        let response=ui.put(rect(r.left()+34.,y+1.,w-41.,33.),TextEdit::singleline(&mut self.query)
+            .font(FontId::proportional(15.)).hint_text("Search wallpapers").frame(false));
+        if response.changed(){self.update_list();}
+        if self.dialog.is_none() && ui.input(|i|i.modifiers.command && i.key_pressed(Key::F)){response.request_focus();}
         if control(ui,rect(search.right()+10.,y,100.,35.),"filter",
-            if self.filter==0{"Filters"}else{TYPES[self.filter]},"Filter",if self.filter==0{0}else{4}){
+            if self.filter==0{"Filters"}else if self.filter>3{"Active"}else{TYPES[self.filter]},"Filter",if self.filter==0{0}else{4}){
             self.dialog=Some(Dialog::Filter);
         }
         let sort=rect(end-322.,y,135.,35.);
-        if control(ui,sort,"sort",&format!("{}   ▾",SORT[self.sort]),"",0){self.dialog=Some(Dialog::Sort);}
+        if control(ui,sort,"sort",SORT[self.sort],"Chevron",0){self.dialog=Some(Dialog::Sort);}
         ui.painter().rect_filled(rect(end-177.,y,132.,35.),7,Color32::from_rgb(12,17,22));
         for (i,name) in ["S","M","L","XL"].iter().enumerate(){
             if button(ui,rect(end-175.+i as f32*32.,y+2.,32.,31.),name,if i==self.state.scale{1}else{3}){
@@ -90,7 +100,7 @@ impl Gallery{
         let gap=11.;
         let cols=([5,4,3,2][self.state.scale] as usize).min((r.width()/146.) as usize).max(1);
         let tw=(r.width()+gap)/cols as f32-gap;
-        let rows=(((r.height()-28.)/(tw*0.59+gap)).round() as usize).clamp(1,5);
+        let rows=(((r.height()-28.)/(tw*0.59+gap)).round() as usize).clamp(1,5).min(self.filtered.len().div_ceil(cols).max(1));
         let th=((r.height()-31.+gap)/rows as f32-gap).min(tw*0.76);
         let per=rows*cols;
         let pages=self.filtered.len().div_ceil(per).max(1);
@@ -112,7 +122,7 @@ impl Gallery{
             let star_resp=click(ui,star,("favorite",&item.0));
             let favorite=contains(&self.state.favorites,item);
             if resp.clicked() && !star_resp.clicked(){
-                self.errors.remove(&item.0);self.select(Some(item.clone()));self.request(item,true);
+                self.errors.remove(&item.0);self.select(Some(item.clone()));self.explicit=true;self.request(item,true);
             }
             if !selected{self.request(item,false);}
             if let Some(t)=self.thumbs.get(&item.0){
@@ -137,7 +147,7 @@ impl Gallery{
         }
         let y=r.bottom()-25.;
         let label=if self.tab==1{self.album.as_ref().map_or_else(||"Browse".into(),Folder::title)}
-            else{TABS[self.tab].to_string()};
+            else if self.tab==3 {self.state.playlist_name.clone()}else{TABS[self.tab].to_string()};
         text(ui.painter(),rect(r.left(),y,r.width()-185.,26.),&format!("{} wallpapers   •   {label}",self.filtered.len()),13.5,MUTED);
         if pages>1{
             let mut next=self.page;
@@ -147,6 +157,10 @@ impl Gallery{
             if ui.rect_contains_pointer(r) && self.dialog.is_none(){
                 let wheel=ui.input(|i|i.raw_scroll_delta.y);
                 if wheel>10.{next=next.saturating_sub(1);}else if wheel< -10.{next=(next+1).min(pages-1);}
+            }
+            if self.dialog.is_none(){
+                if ui.input(|i|i.key_pressed(Key::PageDown)){next=(next+1).min(pages-1);}
+                if ui.input(|i|i.key_pressed(Key::PageUp)){next=next.saturating_sub(1);}
             }
             if next!=self.page{
                 self.page=next;
@@ -171,7 +185,8 @@ impl Gallery{
             image_at(ui,preview,tex,true,9);
         } else if let Some(error)=self.errors.get(&item.0){
             text(p,preview.shrink(12.),error,14.,MUTED);
-        } else{center(p,preview,"Loading preview…",14.,MUTED);}
+        } else if self.deferred(&item) {center(p,preview,"Select to load the original",14.,MUTED);}
+        else{center(p,preview,"Loading preview…",14.,MUTED);}
         outline(p,preview,9,EDGE,1.);
         let star=rect(preview.right()-40.,preview.top()+8.,32.,32.);
         p.circle_filled(star.center(),16.,Color32::from_black_alpha(163));
@@ -188,17 +203,18 @@ impl Gallery{
         text(p,rect(x+64.,y+38.,w-64.,24.),&format!("{:.2} MiB     {dim}",item.1 as f32/1048576.),13.5,MUTED);
         text(p,rect(x,y+76.,90.,35.),"Placement",15.,BRIGHT);
         if control(ui,rect(x+90.,y+76.,w-90.,35.),"size",
-            &format!("{}   ▾",PLACEMENTS[self.state.placement]),"",0){self.dialog=Some(Dialog::Placement);}
+            PLACEMENTS[self.state.placement],"Chevron",0){self.dialog=Some(Dialog::Placement);}
         let failed=self.errors.contains_key(&item.0);
+        let deferred=self.deferred(&item);
         let enabled=loaded&&!self.applying;
-        if button(ui,rect(x,y+122.,w,39.),if failed{"Retry download"}else if self.applying{"Applying…"}else{"Set wallpaper"},
-            if enabled||failed{2}else{5}){
-            if failed{self.errors.remove(&item.0);self.request(&item,true);}else{self.apply();}
+        if button(ui,rect(x,y+122.,w,39.),if failed{"Retry download"}else if deferred{"Load original"}else if self.applying{"Applying…"}else{"Set wallpaper"},
+            if enabled||failed||deferred{2}else{5}){
+            if failed||deferred{self.explicit=true;self.errors.remove(&item.0);self.request(&item,true);}else{self.dialog=Some(Dialog::Confirm);}
         }
         if button(ui,rect(x,y+170.,w,36.),"Try for 1 minute",if enabled{0}else{5}){self.start_preview(false);}
         p.hline(x..=x+w,y+221.,Stroke::new(1.,EDGE));
-        if button(ui,rect(x,y+234.,w,34.),if contains(&self.state.playlist,&item){"Remove from playlist"}else{"+   Add to playlist"},0){
-            toggle(&mut self.state.playlist,&item);self.save_state();if self.tab==3{self.update_list();return;}
+        if button(ui,rect(x,y+234.,w,34.),if contains(self.state.playlist(),&item){"Edit playlists"}else{"+   Add to playlist"},0){
+            self.dialog=Some(Dialog::Add);
         }
         if button(ui,rect(x,y+276.,w,34.),"Save original",if loaded{0}else{5}){self.save_original();}
         if self.tab==3 && self.filtered.len()>1{
@@ -207,7 +223,7 @@ impl Gallery{
             if button(ui,rect(x,y+318.,w,32.),"Remove from library",3){
                 self.state.imports.retain(|p|p.0!=item.0);
                 self.state.favorites.retain(|p|p.0!=item.0);
-                self.state.playlist.retain(|p|p.0!=item.0);
+                for list in self.state.playlists.values_mut(){list.retain(|p|p.0!=item.0);}
                 self.save_state();self.update_list();
             }
         }else{
@@ -217,10 +233,51 @@ impl Gallery{
             ui.interact(location,ui.make_persistent_id("file"),Sense::hover()).on_hover_text(item.0);
         }
     }
+    fn lists(&mut self,ui:&mut Ui,adding:bool){
+        let mut picked=None;
+        let mut create=false;
+        let names:Vec<String>=self.state.playlists.keys().cloned().collect();
+        ScrollArea::vertical().max_height(260.).show(ui,|ui|{
+            for name in names{
+                let photos=&self.state.playlists[&name];
+                let active=if adding{self.selected.as_ref().is_some_and(|p|contains(photos,p))}
+                    else {name==self.state.playlist_name};
+                if ui.selectable_label(active,format!("{name}   ·   {}",photos.len())).clicked(){
+                    picked=Some(name);
+                }
+            }
+        });
+        ui.separator();
+        ui.horizontal(|ui|{
+            ui.add_sized([227.,34.],TextEdit::singleline(&mut self.new_list).char_limit(40).hint_text("New playlist name"));
+            let title=self.new_list.trim().to_owned();
+            let ok=!title.is_empty()&&!self.state.playlists.contains_key(&title);
+            if ui.add_enabled(ok,Button::new("Create")).clicked(){
+                self.new_list.clear();picked=Some(title);create=true;
+            }
+        });
+        if !adding && self.state.playlists.len()>1 && ui.button("Delete active playlist…").clicked(){
+            self.dialog=Some(Dialog::Delete);
+        }
+        if let Some(name)=picked{
+            let photos=self.state.playlists.entry(name.clone()).or_default();
+            if adding{
+                if let Some(item)=&self.selected{toggle(photos,item);}
+            }
+            if !adding||create{self.state.playlist_name=name;}
+            self.save_state();
+            if !adding||self.tab==3{self.switch(3);}
+            self.dialog=None;
+        }
+    }
     fn popup(&mut self,ctx:&Context,dialog:Dialog){
         let mut open=true;
         let (title,width)=match dialog{
             Dialog::Albums=>("Browse collections",435.),
+            Dialog::Confirm=>("Set wallpaper?",365.),
+            Dialog::Delete=>("Delete playlist?",365.),
+            Dialog::Lists=>("Playlists",345.),
+            Dialog::Add=>("Add to or remove from a playlist",345.),
             Dialog::Settings=>("Settings",427.),
             Dialog::Filter=>("Filter by format",240.),
             Dialog::Sort=>("Sort wallpapers",240.),
@@ -231,6 +288,26 @@ impl Gallery{
                 ui.set_width(width);
                 ui.add_space(8.);
                 match dialog{
+                    Dialog::Confirm=>{
+                        if let Some(item)=&self.selected{ui.heading(item.title());}
+                        ui.label("This can affect all displays and both light and dark themes.");
+                        ui.horizontal(|ui|{
+                            if ui.button("Cancel").clicked(){self.dialog=None;}
+                            if ui.button("Set wallpaper").clicked(){self.dialog=None;self.apply();}
+                        });
+                    }
+                    Dialog::Lists|Dialog::Add=>self.lists(ui,dialog==Dialog::Add),
+                    Dialog::Delete=>{
+                        ui.label(format!("Delete “{}”? The original images will be kept.",self.state.playlist_name));
+                        ui.horizontal(|ui|{
+                            if ui.button("Cancel").clicked(){self.dialog=None;}
+                            if ui.button("Delete playlist").clicked() && self.state.playlists.len()>1 {
+                                self.state.playlists.remove(&self.state.playlist_name);
+                                self.state.playlist_name=self.state.playlists.keys().next().unwrap().clone();
+                                self.save_state();self.switch(3);
+                            }
+                        });
+                    }
                     Dialog::Albums=>{
                         ui.add_sized([width,35.],TextEdit::singleline(&mut self.album_query).hint_text("Search collections"));
                         let query=self.album_query.to_lowercase();

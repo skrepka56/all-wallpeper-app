@@ -1,39 +1,27 @@
-# Лицензии и материалы
+# Third-party software and artwork
 
-MIT (см. LICENSE) распространяется на собственный код и документацию All Wallpeper.
-Сторонние компоненты, товарные знаки и изображения сохраняют исходные условия использования.
+The MIT license in [LICENSE](LICENSE) covers the original All Wallpeper code and documentation. Other projects, trademarks and artwork retain their own terms.
 
-## Обои
+## Wallpapers
 
-В каталоге приложения хранятся только относительные пути, размеры и названия.
-Картинки загружаются с GitHub при просмотре. Права на них принадлежат их
-правообладателям. Список исходных проектов приведён в README репозитория all-wallpeper.
-Прежде чем публиковать или распространять конкретное изображение, проверьте разрешение автора.
+The bundled catalog contains file paths, titles and sizes. The gallery requests images from GitHub as you browse. The artwork belongs to its respective creators. Review the source project and the individual image terms before redistributing artwork, including in publications or commercial projects.
 
-## Windows и Linux
+## Python Edition
 
-* CPython 3.12 распространяется по PSF License и прилагаемым условиям.
-  Исходники доступны на https://www.python.org/downloads/source/ .
-* Qt, PySide6 Essentials и Shiboken6 версии 6.9.3 используются в виде отдельных
-  динамических библиотек на условиях LGPL версии 3. Библиотеки не изменены.
-  Исходники соответствующих версий доступны в каталогах
-  https://download.qt.io/archive/qt/6.9/6.9.3/submodules/ и
-  https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.9.3-src/ .
-  Подробнее см. https://doc.qt.io/qtforpython-6/licenses.html .
-* Загрузчик PyInstaller 6.16.0 используется с исключением для распространения
-  собранных программ. Условия и исходники доступны на https://github.com/pyinstaller/pyinstaller/tree/v6.16.0 .
-* Вариант AppImage использует type2-runtime 20251108.
-  Условия и исходники см. https://github.com/AppImage/type2-runtime/tree/20251108 .
+- CPython 3.12 is distributed under the PSF License and accompanying terms. [Source releases](https://www.python.org/downloads/source/)
+- Qt, PySide6 Essentials and Shiboken6 6.9.3 are unmodified shared libraries used under LGPLv3. [Qt source](https://download.qt.io/archive/qt/6.9/6.9.3/submodules/) · [Qt for Python source](https://download.qt.io/official_releases/QtForPython/pyside6/PySide6-6.9.3-src/) · [License details](https://doc.qt.io/qtforpython-6/licenses.html)
+- The PyInstaller 6.16.0 bootloader is used under its distribution exception. [Source and license](https://github.com/pyinstaller/pyinstaller/tree/v6.16.0)
 
-Можно заменять библиотеки Qt совместимыми модифицированными версиями и проводить
-обратную разработку для отладки таких изменений. Для запуска со своим набором
-библиотек используйте исходники из тега релиза, отдельную среду Python 3.12
-и свои совместимые сборки PySide6 и Shiboken6. Запустите python native/desktop/main.py
-из корня проекта или пересоберите приложение командой python native/desktop/pack.py.
-Оригинальные тексты лицензий компонентов поставляются в каталоге licenses
-внутри исполняемого файла. Команда pyi-archive_viewer позволяет извлечь их.
+You may replace the Qt libraries with compatible modified versions and reverse engineer the application to debug those modifications. Use the source from the release tag in a clean Python 3.12 environment with compatible builds of PySide6 and Shiboken6. Run `python native/desktop/main.py` or rebuild with `python native/desktop/pack.py`. The executable stores license texts under `licenses`. Use `pyi-archive_viewer` to extract them.
 
-## Мобильные приложения
+## Rust Edition
 
-Для смены обоев в Android используется системный WallpaperManager. В iOS
-выбранное изображение сохраняется средствами Photos с согласия пользователя.
+The Rust client uses eframe and egui, image, ureq, rustls, serde, url, dirs and rfd. The application source is MIT licensed. Each crate retains its own license. See the dependency versions in `native/rust/Cargo.lock` and the Rust notices archive attached to the release.
+
+## Packaging
+
+The Linux AppImage uses [type2-runtime 20251108](https://github.com/AppImage/type2-runtime/tree/20251108). Windows Setup is built using [Inno Setup](https://jrsoftware.org/isinfo.php). The Portable executables run directly without the installer.
+
+## Mobile
+
+Android uses the system WallpaperManager. The iOS client uses Photos to add a selected image with your permission.

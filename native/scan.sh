@@ -24,13 +24,7 @@ case ${1:-scan} in
 esac
 
 cd packages
-files=(
-  All-Wallpeper-Android.apk
-  All-Wallpeper-Android.aab
-  All-Wallpeper-Windows-x64.exe
-  All-Wallpeper-Linux-x86_64.AppImage
-  All-Wallpeper-Linux-amd64.deb
-)
+mapfile -t files < ../native/assets.txt
 for f in "${files[@]}"; do
   [[ -f $f && -s $f && ! -L $f ]] || fail "Missing, empty or invalid file: $f"
 done

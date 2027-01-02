@@ -36,9 +36,19 @@ public final class SignRelease {
     private static final List<String> FILES = List.of(
         "All-Wallpeper-Android.apk",
         "All-Wallpeper-Android.aab",
-        "All-Wallpeper-Windows-x64.exe",
-        "All-Wallpeper-Linux-x86_64.AppImage",
-        "All-Wallpeper-Linux-amd64.deb",
+        "All-Wallpeper-Python-Windows-x64-Portable.exe",
+        "All-Wallpeper-Python-Windows-x64-Setup.exe",
+        "All-Wallpeper-Rust-Windows-x64-Portable.exe",
+        "All-Wallpeper-Rust-Windows-x64-Setup.exe",
+        "All-Wallpeper-Python-Linux-x86_64.AppImage",
+        "All-Wallpeper-Python-Linux-amd64.deb",
+        "All-Wallpeper-Rust-Linux-x86_64.AppImage",
+        "All-Wallpeper-Rust-Linux-amd64.deb",
+        "All-Wallpeper-Web.html",
+        "All-Wallpeper-iOS-Simulator.zip",
+        "All-Wallpeper-iOS-Unsigned.zip",
+        "All-Wallpeper-Rust-Notices.zip",
+        "All-Wallpeper-Catalog-Tools.zip",
         "SHA256SUMS.txt"
     );
 

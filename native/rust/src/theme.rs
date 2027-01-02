@@ -94,7 +94,7 @@ pub fn icon(p:&Painter,at:Pos2,id:&str,c:Color32){
             }).collect();
             p.add(Shape::line(points,stroke));
         }
-        "Playlist"=>{
+        "Playlists"=>{
             for n in [-6.,0.,6.] {lines(&[(-9.,n),(if n<0.{9.}else{1.},n)]);}
             lines(&[(5.,-1.),(10.,3.),(5.,7.),(5.,-1.)]);
         }
@@ -137,7 +137,12 @@ pub fn control(ui:&Ui,r:Rect,key:&str,label:&str,symbol:&str,style:u8)->bool{
     }
     p.rect_filled(r,7,bg);
     if style==0{outline(p,r,7,EDGE,1.);}
-    if !symbol.is_empty(){
+    if symbol=="Chevron"{
+        if key=="sort"{text(p,r.shrink2(vec2(9.,0.)),label,14.,fg);}
+        else{center(p,r.translate(vec2(-6.,0.)),label,15.,fg);}
+        let tip=r.right_center()-vec2(15.,0.);
+        p.add(Shape::line(vec![tip-vec2(4.,2.),tip+vec2(0.,2.),tip+vec2(4.,-2.)],Stroke::new(1.6,fg)));
+    }else if !symbol.is_empty(){
         if label.is_empty(){icon(p,r.center(),symbol,fg);}
         else {
             icon(p,r.left_center()+vec2(20.,0.),symbol,if style==1 { SKY }else{fg});

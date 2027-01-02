@@ -18,13 +18,13 @@ use std::{
 const ICON:&[u8]=include_bytes!("../../desktop/icon.png");
 const BUNDLED:&[u8]=include_bytes!("../../catalog.json");
 const TITLE:&str="All Wallpeper • Rust Edition";
-const TABS:[&str;4]=["Library","Browse","Favorites","Playlist"];
-const SORT:[&str;3]=["Catalog order","By name","Smallest first"];
-const TYPES:[&str;4]=["All formats","JPEG","PNG","WebP"];
+const TABS:[&str;4]=["Library","Browse","Favorites","Playlists"];
+const SORT:[&str;4]=["Default order","Name","Smallest first","Largest first"];
+const TYPES:[&str;6]=["All formats","JPEG","PNG","WebP","Under 1 MiB","Local files"];
 const PLACEMENTS:[&str;3]=["Fill","Fit","Original"];
 const PAGE_CACHE:usize=64;
 #[derive(PartialEq,Eq,Clone,Copy)]
-enum Dialog { Albums,Settings,Filter,Sort,Placement }
+enum Dialog { Albums,Settings,Filter,Sort,Placement,Confirm,Lists,Add,Delete }
 enum Message {
     Catalog(Result<Catalog,String>),
     Album(Folder,Result<Vec<Photo>,String>),
@@ -38,6 +38,7 @@ struct Gallery {
     ctx:Context, agent:ureq::Agent, tx:Sender<Message>,rx:Receiver<Message>,
     cat:Catalog, state:State,tab:usize,album:Option<Folder>,album_photos:Vec<Photo>,
     filter:usize,sort:usize,query:String,album_query:String,page:usize,filtered:Vec<Photo>,
+    explicit:bool,new_list:String,
     selected:Option<Photo>,original:Option<Original>,thumbs:HashMap<String,TextureHandle>,
     queue:VecDeque<String>,errors:HashMap<String,String>,pending:HashSet<String>,
     refreshing:bool,loading_album:bool,applying:bool,dialog:Option<Dialog>,
@@ -62,7 +63,7 @@ impl Gallery {
             state:if test {State{scale:1,..Default::default()}} else {State::read()},
             tab:0,album:None,album_photos:vec![],filter:0,sort:0,
             query:String::new(),album_query:String::new(),page:0,filtered:vec![],
-            selected:None,original:None,thumbs:HashMap::new(),queue:VecDeque::new(),
+            explicit:false,new_list:String::new(),selected:None,original:None,thumbs:HashMap::new(),queue:VecDeque::new(),
             errors:HashMap::new(),pending:HashSet::new(),
             refreshing:false,loading_album:false,applying:false,dialog:None,
             note:None,test,started:Instant::now(),snapshot:false,preview:None,
@@ -116,6 +117,8 @@ impl Gallery {
     fn select(&mut self,item:Option<Photo>){
         if self.selected!=item{
             self.original=None;
+            self.explicit=false;
+            if self.dialog==Some(Dialog::Confirm){self.dialog=None;}
             self.selected=item;
         }
     }
@@ -123,18 +126,19 @@ impl Gallery {
         let mut items=match self.tab {
             1=>self.album_photos.clone(),
             2=>self.state.favorites.clone(),
-            3=>self.state.playlist.clone(),
+            3=>self.state.playlist().to_vec(),
             _=>self.state.imports.iter().chain(&self.cat.chosen).cloned().collect(),
         };
         let q=self.query.trim().to_lowercase();
         items.retain(|item|{
             let kind=item.kind();
-            let matched=match self.filter{1=>kind=="JPEG"||kind=="JPG",2=>kind=="PNG",3=>kind=="WEBP",_=>true};
+            let matched=match self.filter{1=>kind=="JPEG"||kind=="JPG",2=>kind=="PNG",3=>kind=="WEBP",4=>item.1<1048576,5=>item.local(),_=>true};
             matched && (q.is_empty()||item.title().to_lowercase().contains(&q)||item.0.to_lowercase().contains(&q))
         });
         match self.sort {
             1=>items.sort_by_cached_key(|item|item.title().to_lowercase()),
             2=>items.sort_by_key(|item|item.1),
+            3=>items.sort_by_key(|item|std::cmp::Reverse(item.1)),
             _=>{}
         }
         self.page=0;
@@ -145,7 +149,11 @@ impl Gallery {
         self.tab=tab;self.query.clear();self.filter=0;self.sort=0;self.dialog=None;
         self.update_list();
     }
+    fn deferred(&self,p:&Photo)->bool{
+        p.1>THUMB_LIMIT && !p.local() && !self.explicit && !self.cycle
+    }
     fn request(&mut self,p:&Photo,full:bool){
+        if full && self.deferred(p){return;}
         if self.pending.contains(&p.0) || self.errors.contains_key(&p.0) || self.pending.len()>=4{return;}
         if !full && (self.thumbs.contains_key(&p.0)||p.1>THUMB_LIMIT && !p.local()){return;}
         if full && self.original.as_ref().is_some_and(|v|v.path==p.0){return;}
@@ -299,6 +307,22 @@ mod tests{
     use super::*;
     #[test]
     fn gallery_frames(){smoke_test();}
+    #[test]
+    fn large_originals_and_lists(){
+        let mut ui=Gallery::new(&Context::default(),true,true);
+        let item=Photo("nested/New photo.webp".to_string(),8*1024*1024,String::new());
+        assert!(ui.deferred(&item));
+        ui.explicit=true;
+        assert!(!ui.deferred(&item));
+        ui.state.playlist_name="Day".into();
+        ui.state.playlists.insert("Day".into(),vec![item.clone()]);
+        ui.state.playlists.insert("Night".into(),vec![]);
+        ui.switch(3);
+        assert_eq!(ui.filtered,vec![item]);
+        ui.state.playlist_name="Night".into();
+        ui.switch(3);
+        assert!(ui.filtered.is_empty());
+    }
     #[test]
     fn persistent_identity(){
         let mut list=vec![];

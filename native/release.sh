@@ -9,12 +9,13 @@ if gh release view "$version" >/dev/null 2>&1; then
 fi
 bash native/verify.sh
 cd packages
-files=(All-Wallpeper-Windows-x64.exe All-Wallpeper-Android.apk All-Wallpeper-Linux-x86_64.AppImage All-Wallpeper-Linux-amd64.deb All-Wallpeper-Android.aab SHA256SUMS.txt)
+mapfile -t files < ../native/assets.txt
+files+=(SHA256SUMS.txt)
 attachments=("${files[@]}" All-Wallpeper-public.asc "${files[@]/%/.asc}")
 [[ $(find . -type f | wc -l) == "${#attachments[@]}" ]]
 for f in "${attachments[@]}"; do [[ -s $f && ! -L $f ]]; done
 gh release create "$version" --target "$GITHUB_SHA" --latest \
-  --title "All Wallpeper ${version#v} · Windows, Android и Linux" \
+  --title "All Wallpeper ${version#v} · Rust and Python Editions" \
   --notes-file ../native/RELEASE.md "${attachments[@]}"
 # Re-download only from this GitHub release and compare every published byte.
 audit=$(mktemp -d)
