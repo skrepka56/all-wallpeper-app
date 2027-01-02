@@ -3,7 +3,7 @@ import hashlib,html,json,re,os,tempfile
 from urllib.parse import quote,urlencode,urlsplit
 from urllib.request import build_opener,Request,HTTPRedirectHandler
 from concurrent.futures import ThreadPoolExecutor
-from PySide6.QtWidgets import QDialog,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QListWidget,QComboBox,QLineEdit
+from PySide6.QtWidgets import QApplication,QDialog,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QListWidget,QComboBox,QLineEdit
 from PySide6.QtCore import QTimer,Qt,QUrl
 from PySide6.QtGui import QPixmap,QDesktopServices
 N="https://images-api.nasa.gov";W="https://commons.wikimedia.org"
@@ -31,7 +31,7 @@ def api(base,params):
 def plain(s):return html.unescape(re.sub(r"<[^>]*>","",str(s)))[:500]
 def external_url(provider,q):
     q2=quote(q,safe="")
-    return {2:"https://motionbgs.com/search?q="+q2,3:"https://www.google.com/search?q="+quote("site:wallsflow.com "+q,safe=""),4:"https://steamcommunity.com/workshop/browse/?appid=431960&searchtext="+q2,5:"https://wallhaven.cc/search?q="+q2+"&purity=100"}.get(provider,"")
+    return {2:"https://motionbgs.com/search?q="+q2,3:"https://wallsflow.com/live-wallpapers/",4:"https://steamcommunity.com/workshop/browse/?appid=431960&searchtext="+q2,5:"https://wallhaven.cc/search?q="+q2+"&purity=100"}.get(provider,"")
 def search(provider,q,page):
     out=[]
     if provider==5:
@@ -125,15 +125,19 @@ class Online(QDialog):
         self.provider=QComboBox();self.provider.addItems(PROVIDERS);row.addWidget(self.provider);self.term=QLineEdit("animation");self.term.setToolTip("NASA: use svs:Moon Phases Loop for the SVS archive");self.term.setMaxLength(100);row.addWidget(self.term)
         def btn(label,fn,container):
             b=QPushButton(label);b.clicked.connect(fn);container.addWidget(b);return b
-        self.find=btn("Search",lambda:self.start(1),row);self.browser=btn("Open on website",self.external,row);self.browser.setEnabled(False);self.provider.currentIndexChanged.connect(lambda n:self.browser.setEnabled(n>=2))
+        self.find=btn("Search",lambda:self.start(1),row);self.browser=btn("Open on website",self.external,row);self.browser.setEnabled(False);self.provider.currentIndexChanged.connect(self.provider_changed)
         self.prev=btn("Previous",lambda:self.start(self.page-1,False),row);self.next=btn("Next",lambda:self.start(self.page+1,False),row);self.prev.setEnabled(False);self.next.setEnabled(False)
         body=QHBoxLayout();root.addLayout(body);self.list=QListWidget();self.list.setFixedWidth(265);body.addWidget(self.list);self.preview=QLabel("Select a result for a still preview");self.preview.setFixedSize(420,240);self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter);body.addWidget(self.preview)
         self.meta=QLabel();self.status=QLabel("Search NASA, Commons, or Wallhaven. Other sources open in your browser.")
         for label in (self.meta,self.status):label.setTextFormat(Qt.TextFormat.PlainText);label.setWordWrap(True);label.setMaximumWidth(700);root.addWidget(label)
         row=QHBoxLayout();root.addLayout(row)
-        self.source=btn("Open source / rights",self.open_source,row);self.get=btn("Download video",self.save,row);self.apply=btn("Apply saved video",self.play,row)
+        self.copy=btn("Copy query",lambda: QApplication.clipboard().setText(self.term.text()),row);self.copy.setVisible(False);self.source=btn("Open source / rights",self.open_source,row);self.get=btn("Download video",self.save,row);self.apply=btn("Apply saved video",self.play,row)
         for b in (self.source,self.get,self.apply):b.setEnabled(False)
         self.list.currentRowChanged.connect(self.select);self.term.returnPressed.connect(lambda:self.start(1))
+    def provider_changed(self,n):
+        self.browser.setEnabled(n>=2)
+        self.copy.setVisible(n==3)
+        if n==3:self.status.setText("WallsFlow native search not confirmed. Open its catalog and Copy query.")
     def external(self):
         u=external_url(self.provider.currentIndex(),self.term.text())
         if u:QDesktopServices.openUrl(QUrl(u))
@@ -155,7 +159,7 @@ class Online(QDialog):
         if new:
             self.query=(self.provider.currentIndex(),self.term.text().strip() or "animation")
             if self.query[0] in (2,3,4):
-                self.status.setText("Browser search. Download on the provider site only where permitted.");self.external();return
+                self.status.setText("WallsFlow native search not confirmed. Copy query, then search on its site." if self.query[0]==3 else "Browser search. Download on provider site only where permitted.");self.external();return
         self.item=None;self.saved=None;self.source.setEnabled(False);self.preview.clear();self.meta.clear();self.list.clear();self.more=False;self.page=page;self.status.setText("Searching…")
         def done(r):
             self.items,self.more,mode=r;self.status.setText(f"{mode} · Page {page} · {len(self.items)} results");self.list.addItems([i["title"] for i in self.items])

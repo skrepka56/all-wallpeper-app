@@ -105,10 +105,7 @@ fn external_url(p: usize, q: &str) -> Option<String> {
     let e = enc(q);
     Some(match p {
         2 => format!("https://motionbgs.com/search?q={e}"),
-        3 => format!(
-            "https://www.google.com/search?q={}",
-            enc(&format!("site:wallsflow.com {q}"))
-        ),
+        3 => "https://wallsflow.com/live-wallpapers/".into(),
         4 => format!("https://steamcommunity.com/workshop/browse/?appid=431960&searchtext={e}"),
         5 => format!("https://wallhaven.cc/search?q={e}&purity=100"),
         _ => return None,
@@ -621,8 +618,7 @@ impl Gallery {
                         if let Some(u) = external_url(o.provider, &o.term) {
                             ui.ctx().open_url(OpenUrl::new_tab(u));
                         }
-                        o.status =
-                            "Browser search. Download only on provider site where permitted.".into()
+                        o.status = if o.provider==3{"WallsFlow native search not confirmed. Copy query, then search on its site."}else{"Browser search. Download only on provider site where permitted."}.into()
                     } else {
                         o.query = Some((o.provider, o.term.clone()));
                         page = Some(1)
@@ -630,6 +626,9 @@ impl Gallery {
                 }
                 if let Some(u) = external_url(o.provider, &o.term) {
                     ui.hyperlink_to("Open on website", u);
+                }
+                if o.provider == 3 && ui.button("Copy query").clicked() {
+                    ui.ctx().copy_text(o.term.clone());
                 }
                 if ui
                     .add_enabled(o.page > 1, Button::new("Previous"))
@@ -761,6 +760,10 @@ mod tests {
     fn safety() {
         assert!(!safe("https://upload.wikimedia.org@evil.org"));
         assert!(external_url(2, "a&b").unwrap().ends_with("a%26b"));
+        assert_eq!(
+            external_url(3, "private query").unwrap(),
+            "https://wallsflow.com/live-wallpapers/"
+        );
         let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../motion/orbit.mp4");
         assert!(silent_mp4(&fs::read(file).unwrap()));
     }
@@ -789,6 +792,7 @@ mod tests {
             let (p, h) = download(&a, item, &folder).unwrap();
             assert_eq!(hex(digest(&SHA256, &fs::read(&p).unwrap()).as_ref()), h);
             assert!(p.with_extension(format!("{}.json", item.ext)).exists());
+            eprintln!("Verified live download from {}", item.source);
         }
         fs::remove_dir_all(folder).unwrap();
     }

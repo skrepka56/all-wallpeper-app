@@ -6,7 +6,7 @@ Both Windows Portable editions now keep app data in edition-specific directories
 
 ### Search six online sources
 
-Open **Live → Online search…** in both Windows/Linux editions. NASA and Wikimedia Commons offer live video search, still previews and eligible silent-video downloads with attribution; Wallhaven offers SFW static previews and source links. MotionBGs and Steam Workshop open provider keyword searches in a browser; WallsFlow opens a site-restricted web search because direct access is unavailable. The existing seven animated previews and download catalog remain intact. See the README for license, size, API and playback limitations.
+Open **Live → Online search…** in both Windows/Linux editions. NASA and Wikimedia Commons offer live video search, still previews and eligible silent-video downloads with attribution; Wallhaven offers SFW static previews and source links. MotionBGs and Steam Workshop open provider keyword searches in a browser; WallsFlow opens its native catalog and offers Copy query because native search could not be verified. The existing seven animated previews and download catalog remain intact. See the README for license, size, API and playback limitations.
 
 ### Download live wallpapers in the app
 
