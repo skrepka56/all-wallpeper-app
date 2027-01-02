@@ -28,7 +28,7 @@ jobs:
           server=$!
           trap 'kill "$server"' EXIT
           python3 - <<'PY'
-          import shutil
+          import shutil, time
           from selenium import webdriver
           from selenium.webdriver.common.by import By
           from selenium.webdriver.chrome.service import Service
@@ -55,6 +55,8 @@ jobs:
                   Promise.allSettled(Array.from(document.querySelectorAll(".tile img"), img => img.decode()))
                       .then(() => requestAnimationFrame(() => requestAnimationFrame(() => ready(true))));
               ''')
+              # Allow the headless compositor to paint high-resolution image layers.
+              time.sleep(5)
               driver.save_screenshot("web.png")
           PY
           mkdir -p dist

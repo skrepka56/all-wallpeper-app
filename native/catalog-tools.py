@@ -1,6 +1,7 @@
 """Archive just the collection automation and docs, never the artwork or snapshots."""
 import hashlib
 from pathlib import Path
+from time import sleep
 from urllib.request import urlopen
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -18,8 +19,15 @@ if __name__ == "__main__":
     Path("dist").mkdir(exist_ok=True)
     with ZipFile("dist/All-Wallpeper-Catalog-Tools.zip", "w", compression=ZIP_DEFLATED) as out:
         for path, digest in FILES.items():
-            with urlopen(SOURCE + path, timeout=45) as response:
-                data = response.read(1_000_000)
+            for attempt in range(3):
+                try:
+                    with urlopen(SOURCE + path, timeout=45) as response:
+                        data = response.read(1_000_000)
+                    break
+                except OSError:
+                    if attempt == 2:
+                        raise
+                    sleep(2 ** attempt)
             if hashlib.sha256(data).hexdigest() != digest:
                 raise ValueError("Unexpected collection file " + path)
             out.writestr(path, data)

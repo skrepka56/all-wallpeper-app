@@ -12,7 +12,7 @@ packages = json.loads(subprocess.check_output([
 index = ["All Wallpeper · Rust Edition", "Includes build and target-specific dependencies.", ""]
 out = root / "dist/All-Wallpeper-Rust-Notices.zip"
 out.parent.mkdir(exist_ok=True)
-with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, strict_timestamps=False) as archive:
     archive.write(root / "LICENSE", "LICENSE.txt")
     for package in sorted(packages, key=lambda p: p["id"]):
         if not package["source"]:
