@@ -5,7 +5,7 @@ export GNUPGHOME=$(mktemp -d)
 trap 'rm -rf -- "$GNUPGHOME"' EXIT
 cd packages
 mapfile -t files < ../native/assets.txt
-gpg --batch --no-options --import All-Wallpeper-public.asc
+gpg --batch --no-options --import All-Wallpaper-public.asc
 primary=$(gpg --batch --with-colons --fingerprint | awk -F: '$1=="fpr"{print $10}')
 [[ "$primary" == E03B05FAC12174E349948CAEC922C4B4C687ADC5 ]] || { echo 'Unexpected release fingerprint'; exit 1; }
 echo "Verified OpenPGP fingerprint $primary"

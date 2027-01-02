@@ -5,12 +5,12 @@ from pathlib import Path
 from importlib.metadata import distribution
 
 win = sys.platform == "win32"
-target = "All-Wallpeper-Python-Windows-x64-Portable" if win else "All-Wallpeper-Python-Linux-x86_64"
+target = "All-Wallpaper-Python-Windows-x64-Portable" if win else "All-Wallpaper-Python-Linux-x86_64"
 base = Path("native/desktop")
 cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
        "--onefile", "--windowed", "--noupx", "--name", target,
        "--add-data", "native/catalog.json:.", "--add-data", "native/desktop/icon.png:.",
-       "--add-data", "LICENSE:licenses/All-Wallpeper", "--add-data", "THIRD_PARTY.md:licenses/All-Wallpeper",
+       "--add-data", "LICENSE:licenses/All-Wallpaper", "--add-data", "THIRD_PARTY.md:licenses/All-Wallpaper",
        "--add-data", "native/desktop/licenses:licenses/Qt",
        "--icon", str(base / ("icon.ico" if win else "icon.png"))]
 if win:

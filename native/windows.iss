@@ -1,16 +1,17 @@
 #ifndef Edition
   #error "Pass /DEdition=Python or /DEdition=Rust"
 #endif
-#define Product "All Wallpeper " + Edition + " Edition"
-#define Base "All-Wallpeper-" + Edition + "-Windows-x64"
+#define Product "All Wallpaper " + Edition + " Edition"
+#define Base "All-Wallpaper-" + Edition + "-Windows-x64"
+; Keep the installed filename stable for existing shortcuts and upgrades.
 #define Program "All-Wallpeper-" + Edition + ".exe"
 [Setup]
 AppId=AllWallpeper.{#Edition}
 AppName={#Product}
 AppVersion={#Version}
 VersionInfoVersion={#Version}.0
-AppPublisher=All Wallpeper Project
-DefaultDirName={localappdata}\Programs\All Wallpeper {#Edition}
+AppPublisher=All Wallpaper Project
+DefaultDirName={localappdata}\Programs\All Wallpaper {#Edition}
 DefaultGroupName={#Product}
 UninstallDisplayIcon={app}\{#Program}
 PrivilegesRequired=lowest

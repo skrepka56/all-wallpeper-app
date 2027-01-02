@@ -1,4 +1,4 @@
-# All Wallpeper for iPhone and iPad
+# All Wallpaper for iPhone and iPad
 
 This SwiftUI app runs on iOS and iPadOS 16 or later. Open a collection with the folder button. Search by filename or path, filter by format or file size, and tap a wallpaper to preview it. Swipe to browse or tap the counter to show the filmstrip. The star saves a favorite. Playlists and the history of recent exports stay on the device.
 
@@ -16,7 +16,7 @@ Open [AllWallpeper.xcodeproj](AllWallpeper.xcodeproj) in Xcode on macOS with the
 
 Run `bash native/ios/build.sh` from the repository root to produce two developer packages in `dist/`.
 
-- `All-Wallpeper-iOS-Simulator.zip` contains the app for Xcode Simulator.
-- `All-Wallpeper-iOS-Unsigned.zip` contains an unsigned device build. Running it on a device requires Apple signing and an appropriate provisioning profile.
+- `All-Wallpaper-iOS-Simulator.zip` contains the app for Xcode Simulator.
+- `All-Wallpaper-iOS-Unsigned.zip` contains an unsigned device build. Running it on a device requires Apple signing and an appropriate provisioning profile.
 
 The application code is available under the [MIT license](../../LICENSE). Each wallpaper retains its original ownership and license terms.

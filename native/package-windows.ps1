@@ -8,7 +8,7 @@ if (!(Test-Path $iscc)) {
 }
 & $iscc /Qp "/DEdition=$Edition" "/DVersion=$version" native/windows.iss
 if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
-$base = "dist/All-Wallpeper-$Edition-Windows-x64"
+$base = "dist/All-Wallpaper-$Edition-Windows-x64"
 $portable = "$base-Portable.exe"
 $setup = "$base-Setup.exe"
 if (!(Test-Path $setup)) { throw "Missing Setup" }

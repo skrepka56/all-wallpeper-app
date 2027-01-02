@@ -17,7 +17,7 @@ use std::{
 
 const ICON:&[u8]=include_bytes!("../../desktop/icon.png");
 const BUNDLED:&[u8]=include_bytes!("../../catalog.json");
-const TITLE:&str="All Wallpeper • Rust Edition";
+const TITLE:&str="All Wallpaper • Rust Edition";
 const TABS:[&str;4]=["Library","Browse","Favorites","Playlists"];
 const SORT:[&str;4]=["Default order","Name","Smallest first","Largest first"];
 const TYPES:[&str;6]=["All formats","JPEG","PNG","WebP","Under 1 MiB","Local files"];

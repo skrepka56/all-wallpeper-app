@@ -3,8 +3,8 @@ use serde::{Deserialize, Serialize};
 use std::{fs, io::{Cursor, Read}, path::{Path, PathBuf}, time::Duration};
 use url::Url;
 
-pub const RAW: &str = "https://raw.githubusercontent.com/skrepka56/all-wallpeper/main/";
-const TREES: &str = "https://api.github.com/repos/skrepka56/all-wallpeper/git/trees/";
+pub const RAW: &str = "https://raw.githubusercontent.com/skrepka56/all-wallpaper/main/";
+const TREES: &str = "https://api.github.com/repos/skrepka56/all-wallpaper/git/trees/";
 const MIB: usize = 1 << 20;
 pub const THUMB_LIMIT: usize = 4 * MIB;
 const PHOTO_LIMIT: usize = 40 * MIB;
@@ -75,7 +75,7 @@ fn parse_folder(folder: &Folder, bytes: &[u8]) -> Result<Vec<Photo>,String> {
 pub fn network() -> ureq::Agent {
     ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(10))
         .timeout(Duration::from_secs(40)).redirects(0)
-        .user_agent("All-Wallpeper-Rust/2.0").build()
+        .user_agent("All-Wallpaper-Rust/2.0.1").build()
 }
 fn remote(agent: &ureq::Agent, url: &str, max: usize) -> Result<Vec<u8>,String> {
     let response = agent.get(url).call().map_err(|e| match e {
@@ -93,7 +93,7 @@ fn bounded(input: impl Read, max: usize) -> Result<Vec<u8>,String> {
     Ok(buffer)
 }
 pub fn load_catalog(agent: &ureq::Agent) -> Result<Catalog,String> {
-    parse(&remote(agent,&format!("{RAW}.wallpeper/catalog.json"),12*MIB)?)
+    parse(&remote(agent,&format!("{RAW}.wallpaper/catalog.json"),12*MIB)?)
 }
 pub fn load_album(agent: &ureq::Agent, f: &Folder) -> Result<Vec<Photo>,String> {
     if !is_sha(&f.sha) || !good_path(&f.path) { return Err("Invalid album".to_owned()); }

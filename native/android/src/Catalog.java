@@ -14,8 +14,8 @@ import org.json.JSONObject;
 import org.json.JSONException;
 
 final class Catalog {
-    private static final String API = "https://api.github.com/repos/skrepka56/all-wallpeper/git/trees/";
-    private static final String RAW = "https://raw.githubusercontent.com/skrepka56/all-wallpeper/main/";
+    private static final String API = "https://api.github.com/repos/skrepka56/all-wallpaper/git/trees/";
+    private static final String RAW = "https://raw.githubusercontent.com/skrepka56/all-wallpaper/main/";
     static final int MB = 1024 * 1024;
 
     static final class Photo {
@@ -60,7 +60,7 @@ final class Catalog {
         c.setReadTimeout(22000);
         if (address.endsWith("/catalog.json") || address.equals(API + "main"))
             c.setRequestProperty("Cache-Control", "no-cache");
-        c.setRequestProperty("User-Agent", "All-Wallpeper-Android/2.0");
+        c.setRequestProperty("User-Agent", "All-Wallpaper-Android/2.0.1");
         try {
             int status = c.getResponseCode();
             if (status == 403 || status == 429) throw new IOException("GitHub request limit reached. Please try again later.");
@@ -107,7 +107,7 @@ final class Catalog {
     }
 
     static Listing latest() throws IOException, JSONException {
-        HttpURLConnection c = open(RAW + ".wallpeper/catalog.json");
+        HttpURLConnection c = open(RAW + ".wallpaper/catalog.json");
         try (InputStream stream = c.getInputStream()) {
             return read(stream);
         } finally { c.disconnect(); }

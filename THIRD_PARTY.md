@@ -1,6 +1,6 @@
 # Third-party software and artwork
 
-The MIT license in [LICENSE](LICENSE) covers the original All Wallpeper code and documentation. Other projects, trademarks and artwork retain their own terms.
+The MIT license in [LICENSE](LICENSE) covers the original All Wallpaper code and documentation. Other projects, trademarks and artwork retain their own terms.
 
 ## Wallpapers
 

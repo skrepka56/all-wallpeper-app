@@ -9,8 +9,8 @@ packages = json.loads(subprocess.check_output([
     "cargo", "metadata", "--locked", "--format-version", "1",
     "--manifest-path", str(root / "native/rust/Cargo.toml")
 ]))["packages"]
-index = ["All Wallpeper · Rust Edition", "Includes build and target-specific dependencies.", ""]
-out = root / "dist/All-Wallpeper-Rust-Notices.zip"
+index = ["All Wallpaper · Rust Edition", "Includes build and target-specific dependencies.", ""]
+out = root / "dist/All-Wallpaper-Rust-Notices.zip"
 out.parent.mkdir(exist_ok=True)
 with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, strict_timestamps=False) as archive:
     archive.write(root / "LICENSE", "LICENSE.txt")

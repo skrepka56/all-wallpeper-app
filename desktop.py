@@ -108,7 +108,7 @@ def gui():
     except tk.TclError as exc:
         raise RuntimeError("Start the program in a graphical desktop session.") from exc
     root.withdraw()
-    title = "All Wallpeper · Desktop background"
+    title = "All Wallpaper · Desktop background"
     try:
         types = "*.jpg *.jpeg *.png *.bmp *.JPG *.JPEG *.PNG *.BMP"
         if sys.platform.startswith("linux"):

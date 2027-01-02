@@ -5,19 +5,20 @@ from time import sleep
 from urllib.request import urlopen
 from zipfile import ZipFile, ZIP_DEFLATED
 
-SOURCE = "https://raw.githubusercontent.com/skrepka56/all-wallpeper/313643fa567e12574f08b7169ba0e787a2f40c35/"
+SOURCE = "https://raw.githubusercontent.com/skrepka56/all-wallpaper/1d1637dfc986c25bb3255a3324d922d51c0fcb74/"
 FILES = {
-    ".github/catalog.py": "071a86f73efcb2fe5675f187a00b15fc121c382ad056f73df51c6a8c1bbb6d92",
+    ".github/catalog.py": "004bf459ff4101e939fc8b7825a15ebef81a3ec4229796872ad4bff6dd96b56c",
     ".github/test_catalog.py": "71fb9673582a12febc22b24245f18c2de235b9301f14c1d892c7ff96a05f3f8c",
-    ".github/workflows/catalog.yml": "89132a106a6b7bfb965d6b34f38b7384b34e46899568017989d1cfec36af8eb6",
+    ".github/workflows/catalog.yml": "096b1cde9c4d82be79e955bbbefc59907da51ab73376eaf2034d7cfb023bebfb",
+    ".wallpaper/catalog.json": "3ed31985c232f4d4a108d11f98c8efd8e13f2a518ed8f5079b31c95831840e33",
+    ".wallpaper/featured.json": "0c1b7a5aeecee16b90c4e4c5f9bb1b0c885978ea1cb2942b4f525731b7893e99",
+    ".wallpaper/sources.json": "7bbbf413ab0833f063ea03e0b11a0e3a6fe40a633c92c2547f2d7993a808d71d",
     ".wallpeper/catalog.json": "3ed31985c232f4d4a108d11f98c8efd8e13f2a518ed8f5079b31c95831840e33",
-    ".wallpeper/featured.json": "0c1b7a5aeecee16b90c4e4c5f9bb1b0c885978ea1cb2942b4f525731b7893e99",
-    ".wallpeper/sources.json": "7bbbf413ab0833f063ea03e0b11a0e3a6fe40a633c92c2547f2d7993a808d71d",
-    "README.md": "a95fe59da16520a169120df9c3476ecd4fc368b1674db6b0c75bd179dc8f7cbb",
+    "README.md": "dd6bbe982c2af9a52821c714b61d5cfeea504bd6f2c21a8130c85894e8bd4dd3",
 }
 if __name__ == "__main__":
     Path("dist").mkdir(exist_ok=True)
-    with ZipFile("dist/All-Wallpeper-Catalog-Tools.zip", "w", compression=ZIP_DEFLATED) as out:
+    with ZipFile("dist/All-Wallpaper-Catalog-Tools.zip", "w", compression=ZIP_DEFLATED) as out:
         for path, digest in FILES.items():
             for attempt in range(3):
                 try:

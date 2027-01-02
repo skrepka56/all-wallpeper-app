@@ -7,8 +7,8 @@ import zipfile
 
 def check(path, owner):
     endpoints = (
-        f"https://api.github.com/repos/{owner}/all-wallpeper/git/trees/",
-        f"https://raw.githubusercontent.com/{owner}/all-wallpeper/main/",
+        f"https://api.github.com/repos/{owner}/all-wallpaper/git/trees/",
+        f"https://raw.githubusercontent.com/{owner}/all-wallpaper/main/",
     )
 
     def inspect(data, label, allow_endpoints=False):
@@ -44,7 +44,7 @@ def check(path, owner):
         # Only examine the executable produced locally in this build.
         from PyInstaller.archive.readers import CArchiveReader
         archive = CArchiveReader(str(path))
-        for entry in ("licenses/All-Wallpeper/LICENSE", "licenses/All-Wallpeper/THIRD_PARTY.md",
+        for entry in ("licenses/All-Wallpaper/LICENSE", "licenses/All-Wallpaper/THIRD_PARTY.md",
                       "licenses/Qt/LGPL-3", "licenses/Qt/GPL-3"):
             source = Path("native/desktop/licenses" if "/Qt/" in entry else ".") / Path(entry).name
             if archive.extract(os.path.normpath(entry)) != source.read_bytes():
@@ -71,7 +71,7 @@ def check(path, owner):
                             companies.append(table.entries.get(b"CompanyName"))
                             for value in table.entries.values():
                                 inspect(value, "Windows VERSIONINFO")
-                if not companies or any(company not in (b"All Wallpeper", b"All Wallpeper Project")
+                if not companies or any(company not in (b"All Wallpaper", b"All Wallpaper Project")
                                         for company in companies):
                     raise ValueError("Unexpected company in Windows VERSIONINFO")
     print(f"PASS: account identifier limited to wallpaper repository links in {path.name}")
@@ -82,7 +82,7 @@ if __name__ == "__main__":
     if not account:
         # Support local builds from the same checked-out sources.
         import re
-        match = re.search(r'https://api[.]github[.]com/repos/([^/]+)/all-wallpeper/git/trees/',
+        match = re.search(r'https://api[.]github[.]com/repos/([^/]+)/all-wallpaper/git/trees/',
                           Path('native/desktop/main.py').read_text(encoding='utf-8'))
         account = match.group(1) if match else None
     if not account or len(sys.argv) < 2:

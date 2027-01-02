@@ -64,8 +64,8 @@ struct GalleryError: LocalizedError {
 
 actor Repository {
     static let shared = Repository()
-    private let trees = "https://api.github.com/repos/skrepka56/all-wallpeper/git/trees/"
-    private let raw = "https://raw.githubusercontent.com/skrepka56/all-wallpeper/main/"
+    private let trees = "https://api.github.com/repos/skrepka56/all-wallpaper/git/trees/"
+    private let raw = "https://raw.githubusercontent.com/skrepka56/all-wallpaper/main/"
     private let block = 1024 * 1024
     private let session: URLSession
     private let thumbnails = NSCache<NSString, UIImage>()
@@ -75,7 +75,7 @@ actor Repository {
         config.httpMaximumConnectionsPerHost = 4
         config.timeoutIntervalForRequest = 18
         config.timeoutIntervalForResource = 90
-        config.httpAdditionalHeaders = ["User-Agent": "All-Wallpeper-iOS/2.0"]
+        config.httpAdditionalHeaders = ["User-Agent": "All-Wallpaper-iOS/2.0.1"]
         config.urlCache = URLCache(memoryCapacity: 6 * 1024 * 1024, diskCapacity: 80 * 1024 * 1024, diskPath: nil)
         session = URLSession(configuration: config)
         thumbnails.totalCostLimit = 32 * 1024 * 1024
@@ -116,7 +116,7 @@ actor Repository {
     func latest(manual: Bool) async throws -> Catalog {
         if manual { thumbnails.removeAllObjects() }
         do {
-            let url = URL(string: raw + ".wallpeper/catalog.json")!
+            let url = URL(string: raw + ".wallpaper/catalog.json")!
             let data = try await fetch(url, limit: 12 * block)
             let fresh = try JSONDecoder().decode(Catalog.self, from: data)
             let folders = fresh.folders.filter { !$0.path.isEmpty && !$0.path.hasPrefix(".") && !$0.path.contains("/") }

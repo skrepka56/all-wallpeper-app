@@ -1,4 +1,4 @@
-"""All Wallpeper desktop gallery."""
+"""All Wallpaper desktop gallery."""
 from __future__ import annotations
 
 from html import escape
@@ -34,11 +34,11 @@ BASE = Path(__file__).resolve().parent
 CATALOG = BASE / "catalog.json"
 if not CATALOG.exists():
     CATALOG = BASE.parent / "catalog.json"
-API = "https://api.github.com/repos/skrepka56/all-wallpeper/git/trees/"
-RAW = "https://raw.githubusercontent.com/skrepka56/all-wallpeper/main/"
+API = "https://api.github.com/repos/skrepka56/all-wallpaper/git/trees/"
+RAW = "https://raw.githubusercontent.com/skrepka56/all-wallpaper/main/"
 MIB = 1024 * 1024
 MAX_IMAGE = 40 * MIB
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 SIZES = ((5, 4), (4, 3), (3, 3), (2, 2))
 ACCENT = "#69ccfa"
 CENTER = Qt.AlignmentFlag.AlignCenter
@@ -567,7 +567,7 @@ class Gallery(QWidget):
     def __init__(self, offline=False):
         super().__init__()
         self.offline = offline
-        self.setWindowTitle(f"All Wallpeper   ·   Python Edition {VERSION}")
+        self.setWindowTitle(f"All Wallpaper   ·   Python Edition {VERSION}")
         self.setMinimumSize(920, 570)
         self.resize(1380, 665)
         self.setWindowIcon(QIcon(str(BASE / "icon.png")))
@@ -837,7 +837,7 @@ class Gallery(QWidget):
         if self.offline and kind != "probe":
             return
         request = QNetworkRequest(QUrl(url))
-        request.setRawHeader(b"User-Agent", b"AllWallpeper/2.0")
+        request.setRawHeader(b"User-Agent", b"AllWallpaper/2.0.1")
         request.setTransferTimeout(30000)
         if kind in ("image", "original"):
             request.setAttribute(QNetworkRequest.Attribute.CacheLoadControlAttribute,
@@ -924,7 +924,7 @@ class Gallery(QWidget):
                 self.notice("Updated catalog could not be saved for offline use.")
             finish(picks, dirs)
 
-        self.get(RAW + ".wallpeper/catalog.json", 12*MIB, "catalog", ready)
+        self.get(RAW + ".wallpaper/catalog.json", 12*MIB, "catalog", ready)
 
     def open_section(self, index):
         self.section = index
@@ -1335,7 +1335,7 @@ class Gallery(QWidget):
         image = self.picture.image
         mode = self.fit_mode.currentIndex()
         prompt = QMessageBox(self)
-        prompt.setWindowTitle("All Wallpeper")
+        prompt.setWindowTitle("All Wallpaper")
         prompt.setTextFormat(Qt.TextFormat.PlainText)
         prompt.setText(f"Set “{name(item)}” as your desktop wallpaper?")
         prompt.setInformativeText("This can affect all displays and both light and dark themes.")
@@ -1487,7 +1487,9 @@ if __name__ == "__main__":
     check = "--smoke-test" in sys.argv
     live = "--live-test" in sys.argv
     app = QApplication(sys.argv[:1])
+    # Preserve the 2.0 settings directory. Only the display name changes.
     app.setApplicationName("AllWallpeper")
+    app.setApplicationDisplayName("All Wallpaper")
     app.setApplicationVersion(VERSION)
     app.setStyle("Fusion")
     win = Gallery(offline=check or live)

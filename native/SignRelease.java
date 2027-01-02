@@ -34,21 +34,21 @@ public final class SignRelease {
     private static final Instant CREATED = Instant.parse("2026-01-01T00:00:00Z");
     private static final BouncyCastleProvider BC = new BouncyCastleProvider();
     private static final List<String> FILES = List.of(
-        "All-Wallpeper-Android.apk",
-        "All-Wallpeper-Android.aab",
-        "All-Wallpeper-Python-Windows-x64-Portable.exe",
-        "All-Wallpeper-Python-Windows-x64-Setup.exe",
-        "All-Wallpeper-Rust-Windows-x64-Portable.exe",
-        "All-Wallpeper-Rust-Windows-x64-Setup.exe",
-        "All-Wallpeper-Python-Linux-x86_64.AppImage",
-        "All-Wallpeper-Python-Linux-amd64.deb",
-        "All-Wallpeper-Rust-Linux-x86_64.AppImage",
-        "All-Wallpeper-Rust-Linux-amd64.deb",
-        "All-Wallpeper-Web.html",
-        "All-Wallpeper-iOS-Simulator.zip",
-        "All-Wallpeper-iOS-Unsigned.zip",
-        "All-Wallpeper-Rust-Notices.zip",
-        "All-Wallpeper-Catalog-Tools.zip",
+        "All-Wallpaper-Android.apk",
+        "All-Wallpaper-Android.aab",
+        "All-Wallpaper-Python-Windows-x64-Portable.exe",
+        "All-Wallpaper-Python-Windows-x64-Setup.exe",
+        "All-Wallpaper-Rust-Windows-x64-Portable.exe",
+        "All-Wallpaper-Rust-Windows-x64-Setup.exe",
+        "All-Wallpaper-Python-Linux-x86_64.AppImage",
+        "All-Wallpaper-Python-Linux-amd64.deb",
+        "All-Wallpaper-Rust-Linux-x86_64.AppImage",
+        "All-Wallpaper-Rust-Linux-amd64.deb",
+        "All-Wallpaper-Web.html",
+        "All-Wallpaper-iOS-Simulator.zip",
+        "All-Wallpaper-iOS-Unsigned.zip",
+        "All-Wallpaper-Rust-Notices.zip",
+        "All-Wallpaper-Catalog-Tools.zip",
         "SHA256SUMS.txt"
     );
 
@@ -107,7 +107,7 @@ public final class SignRelease {
         var certification = signer(key, PGPSignature.POSITIVE_CERTIFICATION)
             .generateCertification(USER_ID, pub);
         PGPPublicKey certified = PGPPublicKey.addCertification(pub, USER_ID, certification);
-        try (OutputStream file = Files.newOutputStream(Path.of("All-Wallpeper-public.asc"),
+        try (OutputStream file = Files.newOutputStream(Path.of("All-Wallpaper-public.asc"),
                                                        StandardOpenOption.CREATE_NEW);
              var armor = new ArmoredOutputStream(file)) {
             certified.encode(armor);

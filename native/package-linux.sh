@@ -10,9 +10,9 @@ case $edition in
   *) echo 'Expected Python or Rust' >&2; exit 2 ;;
 esac
 version=$(sed -e "s/^v//" native/release.txt)
-bin="$PWD/dist/All-Wallpeper-$edition-Linux-x86_64"
+bin="$PWD/dist/All-Wallpaper-$edition-Linux-x86_64"
 icon="$PWD/native/desktop/icon.png"
-deb="$PWD/dist/All-Wallpeper-$edition-Linux-amd64.deb"
+deb="$PWD/dist/All-Wallpaper-$edition-Linux-amd64.deb"
 image="$bin.AppImage"
 [[ $(uname -m) == x86_64 && -x "$bin" && -s "$icon" ]]
 file "$bin" | grep -E 'ELF 64-bit.*x86-64'
@@ -32,7 +32,7 @@ install -d "$pkg/$apps" "$pkg/DEBIAN"
 cat > "$pkg/$apps/$name.desktop" <<DESKTOP
 [Desktop Entry]
 Version=1.0
-Name=All Wallpeper $edition Edition
+Name=All Wallpaper $edition Edition
 GenericName=Wallpaper Gallery
 Comment=Browse collections and set the desktop background
 Exec=$name
@@ -52,20 +52,20 @@ cat > "$pkg/DEBIAN/control"  <<CONTROL
 Package: $name
 Version: $version
 Architecture: amd64
-Maintainer: All Wallpeper Project
+Maintainer: All Wallpaper Project
 Section: graphics
 Priority: optional
 Installed-Size: $(du -sk "$pkg/usr" | cut -f1)
 Depends: $deps
 Recommends: libglib2.0-bin
 Suggests: xfconf, plasma-workspace, xdg-desktop-portal
-Description: All Wallpeper ($edition Edition)
+Description: All Wallpaper ($edition Edition)
  Browse remote image collections and apply individual wallpapers without
  cloning the full repository. Includes the $edition desktop client.
 CONTROL
 dpkg-deb --root-owner-group -Zgzip -z1 --build "$pkg" "$deb"
 dpkg-deb --info "$deb"
-test "$(dpkg-deb -f "$deb" Maintainer)" = "All Wallpeper Project"
+test "$(dpkg-deb -f "$deb" Maintainer)" = "All Wallpaper Project"
 if [[ -n ${GITHUB_REPOSITORY_OWNER:-} ]] && grep -Fi -- "$GITHUB_REPOSITORY_OWNER" "$pkg/DEBIAN/control" "$pkg/$apps/$name.desktop"; then
     echo 'Unexpected owner name in Linux package metadata'
     exit 1

@@ -2,8 +2,8 @@
 # Run only on a clean runner. Use one pinned identity for the APK and bundle.
 set -euo pipefail
 umask 077
-apk=dist/All-Wallpeper-Android.apk
-bundle=dist/All-Wallpeper-Android.aab
+apk=dist/All-Wallpaper-Android.apk
+bundle=dist/All-Wallpaper-Android.aab
 tool="${ANDROID_HOME}/build-tools/35.0.0/apksigner"
 : "${ANDROID_KEY_B64:?The Android release key is required}"
 temp=$(mktemp -d)

@@ -227,7 +227,7 @@ impl Gallery{
                 self.save_state();self.update_list();
             }
         }else{
-            let src=item.0.split_once('/').map_or("All Wallpeper",|v|v.0);
+            let src=item.0.split_once('/').map_or("All Wallpaper",|v|v.0);
             let location=rect(x,y+320.,w,29.);
             text(p,location,&src.replace("--"," / "),13.,MUTED);
             ui.interact(location,ui.make_persistent_id("file"),Sense::hover()).on_hover_text(item.0);

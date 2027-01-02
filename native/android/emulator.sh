@@ -61,7 +61,7 @@ timeout 35s adb shell am start -W -n app.allwallpeper.gallery/.MainActivity
 python3 native/android/verify_ui.py
 # Also test a first install, with no settings from an earlier version.
 timeout 35s adb uninstall app.allwallpeper.gallery
-timeout 70s adb install dist/All-Wallpeper-Android.apk
+timeout 70s adb install dist/All-Wallpaper-Android.apk
 timeout 35s adb shell am start -W -n app.allwallpeper.gallery/.MainActivity
 sleep 3
 adb shell pidof app.allwallpeper.gallery

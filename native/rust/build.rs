@@ -4,10 +4,10 @@ fn main() {
     {
         winres::WindowsResource::new()
             .set_icon("../desktop/icon.ico")
-            .set("CompanyName", "All Wallpeper Project")
-            .set("ProductName", "All Wallpeper • Rust Edition")
-            .set("FileDescription", "All Wallpeper • Rust Edition")
-            .set("LegalCopyright", "© All Wallpeper contributors")
+            .set("CompanyName", "All Wallpaper Project")
+            .set("ProductName", "All Wallpaper • Rust Edition")
+            .set("FileDescription", "All Wallpaper • Rust Edition")
+            .set("LegalCopyright", "© All Wallpaper contributors")
             .compile()
             .expect("Windows application resources");
     }

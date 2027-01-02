@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   desktop:
-    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
+    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpaper-app'
     strategy:
       fail-fast: false
       matrix:
@@ -81,11 +81,11 @@ jobs:
           set -euo pipefail
           mkdir -p dist
           if [[ "$RUNNER_OS" == Windows ]]; then
-            bin="dist/All-Wallpeper-Rust-Windows-x64-Portable.exe"
-            cp native/rust/target/x86_64-pc-windows-msvc/release/all-wallpeper-rust.exe "$bin"
+            bin="dist/All-Wallpaper-Rust-Windows-x64-Portable.exe"
+            cp native/rust/target/x86_64-pc-windows-msvc/release/all-wallpaper-rust.exe "$bin"
           else
-            bin="dist/All-Wallpeper-Rust-Linux-x86_64"
-            cp native/rust/target/release/all-wallpeper-rust "$bin"
+            bin="dist/All-Wallpaper-Rust-Linux-x86_64"
+            cp native/rust/target/release/all-wallpaper-rust "$bin"
             LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a -s "-screen 0 1600x900x24" "$bin" --window-test
             test -s screenshots/gallery.png
             python native/rust-notices.py
@@ -128,7 +128,7 @@ jobs:
           compression-level: 0
           retention-days: 3
   build-android:
-    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
+    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpaper-app'
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     steps:
@@ -264,7 +264,7 @@ jobs:
           compression-level: 0
           retention-days: 3
   publish:
-    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpeper-app'
+    if: github.ref == 'refs/heads/main' && github.repository == 'skrepka56/all-wallpaper-app'
     needs: sign-release
     runs-on: ubuntu-24.04
     timeout-minutes: 10

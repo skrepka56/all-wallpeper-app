@@ -1,33 +1,35 @@
 <div align="center">
-<img src="native/desktop/icon.png" width="84" alt="All Wallpeper">
-<h1>All Wallpeper</h1>
+<img src="native/desktop/icon.png" width="84" alt="All Wallpaper">
+<h1>All Wallpaper</h1>
 
 Browse a wallpaper collection, try an image on your screen and keep the one you like.
 
-[Download](#download) · [Wallpaper library](https://github.com/skrepka56/all-wallpeper) · [Latest release](https://github.com/skrepka56/all-wallpeper-app/releases/latest) · [Verify files](native/SECURITY.md)
+[Download](#download) · [Wallpaper library](https://github.com/skrepka56/all-wallpaper) · [Latest release](https://github.com/skrepka56/all-wallpaper-app/releases/latest) · [Verify files](native/SECURITY.md)
 
 </div>
 
-![All Wallpeper desktop gallery with the Blue Mountains wallpaper selected](docs/screenshots/linux.jpg)
+![All Wallpaper desktop gallery with the Blue Mountains wallpaper selected](docs/screenshots/linux.jpg)
 
 ## Download
+
+**Upgrading from 2.0.0 or earlier?** Install the current version to use the new repository addresses directly. Use the same edition to keep your settings. If you cloned a repository, see [Updating a local clone](#updating-a-local-clone).
 
 Both desktop editions work independently. **Rust Edition** uses egui and has a smaller download. **Python Edition** uses Qt and includes Python. You can install both editions on one computer.
 
 | Platform | Rust Edition | Python Edition |
 | --- | --- | --- |
-| Windows x64 · Portable | [Single EXE](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Rust-Windows-x64-Portable.exe) | [Single EXE](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Python-Windows-x64-Portable.exe) |
-| Windows x64 · Setup | [Installer](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Rust-Windows-x64-Setup.exe) | [Installer](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Python-Windows-x64-Setup.exe) |
-| Linux x86-64 · Portable | [AppImage](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Rust-Linux-x86_64.AppImage) | [AppImage](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Python-Linux-x86_64.AppImage) |
-| Linux amd64 · Debian and Ubuntu | [DEB](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Rust-Linux-amd64.deb) | [DEB](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Python-Linux-amd64.deb) |
+| Windows x64 · Portable | [Single EXE](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/All-Wallpaper-Rust-Windows-x64-Portable.exe) | [Single EXE](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/All-Wallpaper-Python-Windows-x64-Portable.exe) |
+| Windows x64 · Setup | [Installer](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/All-Wallpaper-Rust-Windows-x64-Setup.exe) | [Installer](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/All-Wallpaper-Python-Windows-x64-Setup.exe) |
+| Linux x86-64 · Portable | [AppImage](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/All-Wallpaper-Rust-Linux-x86_64.AppImage) | [AppImage](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/All-Wallpaper-Python-Linux-x86_64.AppImage) |
+| Linux amd64 · Debian and Ubuntu | [DEB](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/All-Wallpaper-Rust-Linux-amd64.deb) | [DEB](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/All-Wallpaper-Python-Linux-amd64.deb) |
 
 - **Windows** · Run Portable directly. Setup lets you choose an installation folder and adds a Start menu entry and uninstaller. Both use local storage for settings, cached images and the applied wallpaper.
 - **Linux** · Mark the AppImage executable or install the local DEB with your package manager. Wallpaper integration supports GNOME, KDE Plasma, Xfce, Cinnamon and MATE when their desktop tools are installed. For other environments, save the image and select it in desktop settings.
-- **Android 8 and later** · [Download the signed APK](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Android.apk). The [AAB](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Android.aab) is for distribution tools.
-- **Browser** · [Download Web Edition](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/All-Wallpeper-Web.html) and open the HTML file. Save a wallpaper and set it using your device settings.
+- **Android 8 and later** · [Download the signed APK](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/All-Wallpaper-Android.apk). The [AAB](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/All-Wallpaper-Android.aab) is for distribution tools.
+- **Browser** · [Download Web Edition](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/All-Wallpaper-Web.html) and open the HTML file. Save a wallpaper and set it using your device settings.
 - **iPhone and iPad** · [Developer builds](native/ios/README.md) include a Simulator archive and an unsigned device build. Sign the device build with Apple credentials before installing it. Export to Photos and choose the wallpaper in Settings.
 
-Each release includes [SHA-256 checksums](https://github.com/skrepka56/all-wallpeper-app/releases/latest/download/SHA256SUMS.txt) and detached OpenPGP signatures. Windows builds do not have an Authenticode publisher certificate. See [how to verify a download](native/SECURITY.md) before installing.
+Each release includes [SHA-256 checksums](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/SHA256SUMS.txt) and detached OpenPGP signatures. Windows builds do not have an Authenticode publisher certificate. See [how to verify a download](native/SECURITY.md) before installing.
 
 ## Pick a wallpaper
 
@@ -61,9 +63,18 @@ Each release includes [SHA-256 checksums](https://github.com/skrepka56/all-wallp
 
 ## How new images appear
 
-The app checks the [live catalog](https://github.com/skrepka56/all-wallpeper/blob/main/.wallpeper/catalog.json) at launch and on refresh. It requests a folder's file list when you open the collection. Visible previews use individual GitHub files. Large images may show a placeholder until selected. You never need to clone the wallpaper repository.
+The app checks the [live catalog](https://github.com/skrepka56/all-wallpaper/blob/main/.wallpaper/catalog.json) at launch and on refresh. It requests a folder's file list when you open the collection. Visible previews use individual GitHub files. Large images may show a placeholder until selected. You never need to clone the wallpaper repository.
 
-To publish more wallpapers, follow [Add wallpapers](https://github.com/skrepka56/all-wallpeper#add-wallpapers). Upload files to the collection's main branch, wait for the catalog workflow and refresh the gallery. Both READMEs stay current without editing them or releasing a new app.
+To publish more wallpapers, follow [Add wallpapers](https://github.com/skrepka56/all-wallpaper#add-wallpapers). Upload files to the collection's main branch, wait for the catalog workflow and refresh the gallery. Both READMEs stay current without editing them or releasing a new app.
+
+## Updating a local clone
+
+Run the appropriate command from the existing clone if its GitHub remote is named `origin`. This keeps your local changes and commit history.
+
+| Clone | HTTPS remote |
+| --- | --- |
+| Gallery application | `git remote set-url origin https://github.com/skrepka56/all-wallpaper-app.git` |
+| Wallpaper collection | `git remote set-url origin https://github.com/skrepka56/all-wallpaper.git` |
 
 ## Privacy and storage
 
@@ -85,4 +96,4 @@ See the [release workflow](.github/workflows/native.yml) for platform dependenci
 
 ## License and credits
 
-[MIT](LICENSE) covers this project's code and documentation. See [third-party notices](THIRD_PARTY.md) for runtime and library licenses. Wallpaper rights remain with their creators. The [collection directory](https://github.com/skrepka56/all-wallpeper#all-sources) links to upstream projects and usage terms.
+[MIT](LICENSE) covers this project's code and documentation. See [third-party notices](THIRD_PARTY.md) for runtime and library licenses. Wallpaper rights remain with their creators. The [collection directory](https://github.com/skrepka56/all-wallpaper#all-sources) links to upstream projects and usage terms.

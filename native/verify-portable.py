@@ -4,7 +4,7 @@ import re
 import sys
 import pefile
 
-binary = Path(f"dist/All-Wallpeper-{sys.argv[1]}-Windows-x64-Portable.exe")
+binary = Path(f"dist/All-Wallpaper-{sys.argv[1]}-Windows-x64-Portable.exe")
 with pefile.PE(str(binary), fast_load=True) as app:
     if app.FILE_HEADER.Machine != 0x8664 or app.OPTIONAL_HEADER.Subsystem != 2:
         raise SystemExit("Expected an x64 Windows GUI executable")

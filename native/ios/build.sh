@@ -22,5 +22,5 @@ for sdk in iphonesimulator iphoneos; do
     plutil -lint "$app/Info.plist"
     /usr/libexec/PlistBuddy -c 'Print :NSPhotoLibraryAddUsageDescription' "$app/Info.plist"
     file "$app/AllWallpeper"
-    ditto -c -k --keepParent "$app" "dist/All-Wallpeper-iOS-$suffix.zip"
+    ditto -c -k --keepParent "$app" "dist/All-Wallpaper-iOS-$suffix.zip"
 done
