@@ -1,5 +1,8 @@
 name: iOS
 on:
+  push:
+    branches: [main]
+    paths: ["native/ios/**"]
   workflow_call:
   workflow_dispatch:
 permissions:

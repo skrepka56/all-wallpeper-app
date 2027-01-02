@@ -15,7 +15,12 @@ struct Picture: Identifiable, Codable {
     let bytes: Int
     let title: String
     var id: String { path }
-    var name: String { title.isEmpty ? (path as NSString).lastPathComponent : title }
+    var name: String {
+        let base = ((path as NSString).lastPathComponent as NSString).deletingPathExtension
+        return title.isEmpty ? base.replacingOccurrences(of: "_", with: " ") : title
+    }
+    var fileType: String { (path as NSString).pathExtension.lowercased() }
+    var fileSize: String { ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file) }
 }
 
 struct Catalog: Decodable {
@@ -38,9 +43,14 @@ struct Catalog: Decodable {
         chosen = photos
     }
 
+    init(folders: [Folder], chosen: [Picture]) {
+        self.folders = folders
+        self.chosen = chosen
+    }
+
     static func bundled() throws -> Catalog {
         guard let file = Bundle.main.url(forResource: "catalog", withExtension: "json") else {
-            throw GalleryError("Каталог отсутствует в сборке.")
+            throw GalleryError("The starter catalog is unavailable.")
         }
         return try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: file))
     }
@@ -65,7 +75,7 @@ actor Repository {
         config.httpMaximumConnectionsPerHost = 4
         config.timeoutIntervalForRequest = 18
         config.timeoutIntervalForResource = 90
-        config.httpAdditionalHeaders = ["User-Agent": "All-Wallpeper-iOS/1.2"]
+        config.httpAdditionalHeaders = ["User-Agent": "All-Wallpeper-iOS/2.0"]
         config.urlCache = URLCache(memoryCapacity: 6 * 1024 * 1024, diskCapacity: 80 * 1024 * 1024, diskPath: nil)
         session = URLSession(configuration: config)
         thumbnails.totalCostLimit = 32 * 1024 * 1024
@@ -85,35 +95,63 @@ actor Repository {
 
     private func fetch(_ url: URL, limit: Int) async throws -> Data {
         try Task.checkCancellation()
-        let (file, response) = try await session.download(from: url)
+        let policy: URLRequest.CachePolicy = url.lastPathComponent == "catalog.json" || url.lastPathComponent == "main"
+            ? .reloadIgnoringLocalCacheData : .useProtocolCachePolicy
+        let (file, response) = try await session.download(for: URLRequest(url: url, cachePolicy: policy))
         defer { try? FileManager.default.removeItem(at: file) }
         try Task.checkCancellation()
         guard let http = response as? HTTPURLResponse, http.url?.scheme == "https",
-              http.url?.host == url.host else { throw GalleryError("Неизвестный источник.") }
+              http.url?.host == url.host else { throw GalleryError("Unexpected download source.") }
         switch http.statusCode {
         case 200: break
-        case 403, 429: throw GalleryError("GitHub временно ограничил запросы. Повторите позже.")
-        case 404: throw GalleryError("Файл не найден. Обновите список подборок.")
-        default: throw GalleryError("GitHub вернул ошибку \(http.statusCode).")
+        case 403, 429: throw GalleryError("GitHub request limit reached. Try again later.")
+        case 404: throw GalleryError("File not found. Refresh the library.")
+        default: throw GalleryError("GitHub returned status \(http.statusCode).")
         }
         let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-        guard size > 0, size <= limit else { throw GalleryError("Неподходящий размер файла.") }
+        guard size > 0, size <= limit else { throw GalleryError("The file is empty or exceeds the size limit.") }
         return try Data(contentsOf: file, options: .mappedIfSafe)
     }
 
-    func folders() async throws -> [Folder] {
+    func latest(manual: Bool) async throws -> Catalog {
+        if manual { thumbnails.removeAllObjects() }
+        do {
+            let url = URL(string: raw + ".wallpeper/catalog.json")!
+            let data = try await fetch(url, limit: 12 * block)
+            let fresh = try JSONDecoder().decode(Catalog.self, from: data)
+            let folders = fresh.folders.filter { !$0.path.isEmpty && !$0.path.hasPrefix(".") && !$0.path.contains("/") }
+            return Catalog(folders: folders, chosen: fresh.chosen.filter { $0.bytes > 0 && valid($0.path) })
+        } catch {
+            try Task.checkCancellation()
+            return try await fallback()
+        }
+    }
+
+    // Allow indexing to catch up after a push. Only fetch the root tree here.
+    private func fallback() async throws -> Catalog {
         let data = try await fetch(URL(string: trees + "main")!, limit: 2 * block)
         let root = try JSONDecoder().decode(Tree.self, from: data)
         let result = root.tree.filter {
-            $0.type == "tree" && $0.path.contains("--") && !$0.path.contains("/")
+            $0.type == "tree" && !$0.path.hasPrefix(".") && !$0.path.contains("/")
         }.map { Folder(path: $0.path, sha: $0.sha) }
-        guard !result.isEmpty else { throw GalleryError("Подборок не найдено.") }
-        return result.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
+        guard !root.truncated else { throw GalleryError("GitHub returned an incomplete directory.") }
+        let names = Set(result.map(\.path))
+        var chosen = try Catalog.bundled().chosen.filter {
+            guard let folder = $0.path.split(separator: "/").first else { return false }
+            return $0.path.contains("/") && names.contains(String(folder))
+        }
+        for item in root.tree {
+            guard item.type == "blob", item.mode != "120000", valid(item.path),
+                  let size = item.size, size > 0 else { continue }
+            chosen.append(Picture(path: item.path, bytes: size, title: ""))
+        }
+        let folders = result.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
+        return Catalog(folders: folders, chosen: chosen)
     }
 
     func pictures(in folder: Folder) async throws -> ([Picture], Bool) {
         guard [40, 64].contains(folder.sha.count), folder.sha.allSatisfy({ $0.isHexDigit }) else {
-            throw GalleryError("Нужно обновить список подборок.")
+            throw GalleryError("Please refresh the library.")
         }
         let url = URL(string: trees + folder.sha + "?recursive=1")!
         let tree = try JSONDecoder().decode(Tree.self, from: try await fetch(url, limit: 24 * block))
@@ -134,11 +172,11 @@ actor Repository {
     }
 
     private func original(_ photo: Picture, small: Bool) async throws -> Data {
-        let limit = (small ? 3 : 32) * block
-        guard photo.bytes > 0, photo.bytes <= limit else { throw GalleryError("Файл больше 32 МБ.") }
+        let limit = (small ? 3 : 40) * block
+        guard photo.bytes > 0, photo.bytes <= limit else { throw GalleryError("This image exceeds the download limit.") }
         let safe = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "/-._~"))
         guard valid(photo.path), let path = photo.path.addingPercentEncoding(withAllowedCharacters: safe),
-              let url = URL(string: raw + path) else { throw GalleryError("Путь недоступен.") }
+              let url = URL(string: raw + path) else { throw GalleryError("Invalid image path.") }
         return try await fetch(url, limit: limit)
     }
 
@@ -167,20 +205,20 @@ actor Repository {
               let height = props[kCGImagePropertyPixelHeight] as? Int,
               width > 0, height > 0, width <= 60_000_000 / height,
               let bitmap = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
-        else { throw GalleryError("Не удалось открыть изображение. Лимит — 60 Мп.") }
+        else { throw GalleryError("Could not open the image. Maximum size is 60 megapixels.") }
         return UIImage(cgImage: bitmap)
     }
 
     func save(_ photo: Picture) async throws {
         let permission = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard permission == .authorized || permission == .limited else {
-            throw GalleryError("Разрешите добавление фото в настройках приложения.")
+            throw GalleryError("Allow adding to Photos in Settings, then try again.")
         }
         let data = try await original(photo, small: false)
         let resource: Data
         if photo.path.lowercased().hasSuffix(".webp") {
             guard let png = try decode(data, longestSide: 4096).pngData() else {
-                throw GalleryError("Не удалось преобразовать WebP.")
+                throw GalleryError("Unable to convert this WebP file.")
             }
             resource = png
         } else {

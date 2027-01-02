@@ -1,16 +1,22 @@
-# All Wallpeper для iPhone и iPad
+# All Wallpeper for iPhone and iPad
 
-Экспериментальная версия на SwiftUI для iOS 16 и новее. Откройте подборку, нажмите на миниатюру, пролистайте соседние кадры и нажмите «Сохранить». Приложению нужен доступ только к добавлению изображений в «Фото». В «Настройках» iOS откройте «Обои» → «Добавить новые обои» → «Фото» и выберите изображение. Кнопка изменения масштаба влияет только на предпросмотр. Окончательное кадрирование задаёт iOS.
+This SwiftUI app runs on iOS and iPadOS 16 or later. Open a collection with the folder button. Search by filename or path, filter by format or file size, and tap a wallpaper to preview it. Swipe to browse or tap the counter to show the filmstrip. The star saves a favorite. Playlists and the history of recent exports stay on the device.
 
-Список избранного сохраняется на устройстве. Каталог в сборке даёт начальную подборку. Запросы к GitHub обновляют список папок и загружают содержимое выбранной папки. Поддерживаются JPEG, PNG и WebP. Для автоматических миниатюр предел составляет 3 МиБ на файл, для ручного открытия — 32 МиБ и 60 Мп. WebP при экспорте преобразуется в PNG с длинной стороной до 4096 пикселей.
+**Save to Photos** asks for permission to add images only. To set the wallpaper, open **Settings → Wallpaper → Add New Wallpaper → Photos**, select the image and adjust its crop. **Fit image** and **Try for a minute** affect the in-app preview only. The original file is exported whenever possible.
 
-## Сборка
+## Catalog and downloads
 
-Откройте `native/ios/AllWallpeper.xcodeproj` в Xcode на Mac после получения исходников приложения целиком. В проекте используются общие файлы `native/catalog.json`, `native/desktop/icon.png` и корневая лицензия. Выберите симулятор iPhone или iPad и нажмите Run. Для физического устройства выберите свою команду в Signing & Capabilities и при необходимости задайте свободный идентификатор приложения.
+The app starts with a bundled catalog and checks the collection's generated index at launch. Use the refresh button or pull down to check again. A collection opens on demand through its GitHub tree. The app downloads individual images, without cloning the repository.
 
-Для сборки из корня проекта на macOS с установленным Xcode выполните `bash native/ios/build.sh`. Продукты сборки в каталоге `dist` предназначены для разработчиков.
+JPEG, PNG and WebP are supported. Automatic previews are limited to 3 MiB per file, and opening or exporting an image requires a file of at most 40 MiB and 60 megapixels. WebP files are converted to PNG for Photos, with a longest side of up to 4,096 pixels.
 
-- `All-Wallpeper-iOS-Simulator.zip` содержит приложение для симулятора Xcode.
-- `All-Wallpeper-iOS-Unsigned.zip` содержит сборку для устройств без подписи Apple. Для запуска на iPhone нужна подписанная сборка и подходящий профиль.
+## Build
 
-Код доступен по [лицензии MIT](../../LICENSE). Для самих обоев действуют условия исходных коллекций.
+Open [AllWallpeper.xcodeproj](AllWallpeper.xcodeproj) in Xcode on macOS with the full app repository available. The project uses the shared catalog, desktop icon and license. Choose an iPhone or iPad simulator and run the app. For physical devices, choose a development team in Signing & Capabilities and use an available bundle identifier if necessary.
+
+Run `bash native/ios/build.sh` from the repository root to produce two developer packages in `dist/`.
+
+- `All-Wallpeper-iOS-Simulator.zip` contains the app for Xcode Simulator.
+- `All-Wallpeper-iOS-Unsigned.zip` contains an unsigned device build. Running it on a device requires Apple signing and an appropriate provisioning profile.
+
+The application code is available under the [MIT license](../../LICENSE). Each wallpaper retains its original ownership and license terms.

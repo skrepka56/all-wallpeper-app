@@ -9,9 +9,9 @@
       attributes = { BuildIndependentTargetsInParallel = 1; };
       buildConfigurationList = AE0000000000000000000002;
       compatibilityVersion = "Xcode 14.0";
-      developmentRegion = ru;
+      developmentRegion = en;
       hasScannedForEncodings = 0;
-      knownRegions = (ru, en, Base);
+      knownRegions = (en, Base);
       mainGroup = AE0000000000000000000003;
       productRefGroup = AE0000000000000000000004;
       projectDirPath = "";
