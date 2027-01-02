@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Устанавливает уже скачанное изображение фоном рабочего стола. Python 3.8+."""
+"""Set a local image as the desktop wallpaper. Python 3.8+."""
 
 import argparse
 import os
@@ -11,7 +11,7 @@ import sys
 def image_path(filename):
     path = Path(filename).expanduser().resolve()
     if not path.is_file():
-        raise ValueError("Выберите существующий файл с изображением.")
+        raise ValueError("Choose an existing image file.")
     with path.open("rb") as stream:
         header = stream.read(12)
     signatures = {
@@ -24,25 +24,25 @@ def image_path(filename):
         signatures[".webp"] = b"RIFF"
     suffix = path.suffix.lower()
     if suffix not in signatures or not header.startswith(signatures[suffix]):
-        raise ValueError("Проверьте формат файла. Поддерживаются JPG, PNG, BMP и в Linux — WebP.")
+        raise ValueError("Choose a JPG, PNG, BMP or, on Linux, WebP image.")
     if suffix == ".webp" and header[8:12] != b"WEBP":
-        raise ValueError("В файле нет заголовка WebP.")
+        raise ValueError("Invalid WebP header.")
     return path
 
 
 def command(*args):
-    """Всегда передаём путь отдельным аргументом, без командной оболочки."""
+    """Pass the path as a separate argument without invoking a shell."""
     try:
         result = subprocess.run(args, capture_output=True, text=True, errors="replace",
                                 timeout=20, check=True)
         return result.stdout.splitlines()
     except FileNotFoundError as exc:
-        raise RuntimeError(f"Системная утилита {args[0]} не найдена.") from exc
+        raise RuntimeError(f"System utility {args[0]} was not found.") from exc
     except subprocess.TimeoutExpired as exc:
-        raise RuntimeError(f"Утилита {args[0]} не ответила за 20 секунд.") from exc
+        raise RuntimeError(f"{args[0]} did not respond within 20 seconds.") from exc
     except subprocess.CalledProcessError as exc:
         detail = (exc.stderr or exc.stdout or "").strip()[:400]
-        raise RuntimeError(f"Ошибка {args[0]} (код {exc.returncode}). {detail}") from exc
+        raise RuntimeError(f"{args[0]} failed (exit {exc.returncode}). {detail}") from exc
 
 
 def apply_windows(path):
@@ -64,7 +64,7 @@ def apply_linux(path):
                   else "org.gnome.desktop.background")
         keys = command("gsettings", "list-keys", schema)
         if "picture-uri" not in keys:
-            raise RuntimeError("Среда рабочего стола не поддерживает настройку picture-uri.")
+            raise RuntimeError("Your desktop does not support picture-uri.")
         for key in ("picture-uri", "picture-uri-dark"):
             if key in keys:
                 command("gsettings", "set", schema, key, path.as_uri())
@@ -75,11 +75,11 @@ def apply_linux(path):
         keys = [key for key in command(*base, "-l")
                 if key.startswith("/backdrop/") and key.endswith("/last-image")]
         if not keys:
-            raise RuntimeError("Сначала выберите фон в настройках рабочего стола Xfce.")
+            raise RuntimeError("Choose a background in Xfce desktop settings first.")
         for key in keys:
             command(*base, "-p", key, "-s", str(path))
     else:
-        raise RuntimeError("Нужен рабочий стол GNOME, Cinnamon, KDE Plasma или Xfce.")
+        raise RuntimeError("Use GNOME, Cinnamon, KDE Plasma or Xfce.")
 
 
 def apply(path):
@@ -88,13 +88,13 @@ def apply(path):
     elif sys.platform.startswith("linux"):
         apply_linux(path)
     else:
-        raise RuntimeError("Помощник работает в Windows и Linux.")
+        raise RuntimeError("This helper supports Windows and Linux.")
 
 
 def prompt(path):
-    return (f"Установить этот файл фоном рабочего стола?\n\n{path}\n\n"
-            "Настройка может затронуть все мониторы, рабочие столы и обе темы оформления. "
-            "Оставьте файл на месте после установки.")
+    return (f"Set this file as the desktop wallpaper?\n\n{path}\n\n"
+            "This may change all monitors, workspaces and both color schemes. "
+            "Leave the image in place after applying it.")
 
 
 def gui():
@@ -102,27 +102,27 @@ def gui():
         import tkinter as tk
         from tkinter import filedialog, messagebox
     except ImportError as exc:
-        raise RuntimeError("Нет Tkinter. Запустите скрипт из терминала с путём к изображению.") from exc
+        raise RuntimeError("Tkinter is unavailable. Run the script from a terminal with an image path.") from exc
     try:
         root = tk.Tk()
     except tk.TclError as exc:
-        raise RuntimeError("Откройте программу из графического сеанса рабочего стола.") from exc
+        raise RuntimeError("Start the program in a graphical desktop session.") from exc
     root.withdraw()
-    title = "All Wallpeper · Фон рабочего стола"
+    title = "All Wallpeper · Desktop background"
     try:
         types = "*.jpg *.jpeg *.png *.bmp *.JPG *.JPEG *.PNG *.BMP"
         if sys.platform.startswith("linux"):
             types += " *.webp *.WEBP"
-        filename = filedialog.askopenfilename(parent=root, title="Выберите скачанные обои",
-                                              filetypes=[("Изображения", types), ("Все файлы", "*")])
+        filename = filedialog.askopenfilename(parent=root, title="Choose a downloaded wallpaper",
+                                              filetypes=[("Images", types), ("All files", "*")])
         if filename:
             path = image_path(filename)
             if messagebox.askyesno(title, prompt(path), default="no", parent=root):
                 apply(path)
-                messagebox.showinfo(title, "Система приняла настройку обоев.", parent=root)
+                messagebox.showinfo(title, "The desktop accepted your wallpaper settings.", parent=root)
         return 0
     except (ValueError, OSError, RuntimeError) as exc:
-        messagebox.showerror(title, f"Ошибка установки обоев.\n{exc}", parent=root)
+        messagebox.showerror(title, f"Could not set the wallpaper.\n{exc}", parent=root)
         return 1
     finally:
         root.destroy()
@@ -130,25 +130,25 @@ def gui():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, add_help=False)
-    parser.add_argument("-h", "--help", action="help", help="показать справку")
-    parser.add_argument("file", nargs="?", metavar="ФАЙЛ",
-                        help="путь к изображению. Без аргумента открывается окно выбора файла")
+    parser.add_argument("-h", "--help", action="help", help="show this help")
+    parser.add_argument("file", nargs="?", metavar="FILE",
+                        help="path to an image. Omit to open a file picker")
     args = parser.parse_args()
     try:
         if args.file is None:
             return gui()
         path = image_path(args.file)
-        if input(prompt(path) + "\nПродолжить? [да/Нет] ").strip().lower() not in {"да", "д", "yes", "y"}:
-            print("Отменено.")
+        if input(prompt(path) + "\nContinue? [y/N] ").strip().lower() not in {"yes", "y"}:
+            print("Cancelled.")
             return 0
         apply(path)
-        print("Система приняла настройку обоев.")
+        print("The desktop accepted your wallpaper settings.")
         return 0
     except (EOFError, KeyboardInterrupt):
-        print("\nОтменено.")
+        print("\nCancelled.")
         return 1
     except (ValueError, OSError, RuntimeError) as exc:
-        print(f"Ошибка установки обоев. {exc}", file=sys.stderr)
+        print(f"Could not set the wallpaper. {exc}", file=sys.stderr)
         return 1
 
 

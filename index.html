@@ -1,670 +1,646 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src https://raw.githubusercontent.com data: blob:; connect-src https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
-<title>All Wallpeper · Галерея обоев</title>
+<title>All Wallpeper · Web Edition</title>
 <style>
-:root{--paper:#101214;--panel:#1b1e21;--ink:#f6f7f5;--sub:#b0b6bd;--line:#31363c;--mint:#b9f3ca;--peach:#ffbb92}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}button,input,select{font:inherit;color:inherit}button,select,a{cursor:pointer}button,select,.search,.action{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px}button:hover,a.action:hover,select:hover,.search:focus-within{border-color:var(--mint)}button:disabled{opacity:.6;cursor:wait}a{color:inherit;text-underline-offset:4px}a:hover{color:var(--mint)}:focus-visible{outline:3px solid var(--mint);outline-offset:3px}svg{width:20px;height:20px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}[hidden]{display:none!important}
-.wrap{max-width:1460px;margin:auto;padding:0 clamp(16px,4vw,60px)}header,.brand,nav,.row,.bar,footer,.actions{display:flex;align-items:center;gap:12px}header,footer,.row{justify-content:space-between}header{padding:22px 0}.brand{font-weight:700;font-size:22px;letter-spacing:-.8px;text-decoration:none}.brand svg{width:38px;height:38px}nav button{border-radius:100px;background:none;border-color:transparent;font-weight:600}button[aria-pressed=true]{background:#23382f;color:var(--mint);border-color:#385848}nav small{color:var(--sub);font-size:13px}
-.hero{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(22px,4vw,54px);height:clamp(270px,30vw,410px);overflow:hidden;border-radius:24px;background:linear-gradient(145deg,#182f48,#605575 60%,#eba586);margin:3px 0 34px}.hero img,.hero:before{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;object-position:50% 56%;z-index:-2}.hero:before{z-index:-1;content:"";background:linear-gradient(90deg,#080f1bbd,transparent 85%),linear-gradient(0deg,#07091c90,transparent 70%)}.eyebrow{font-weight:700;text-transform:uppercase;font-size:11px;letter-spacing:2.1px;color:var(--mint);display:flex;align-items:center;gap:8px}.eyebrow:before{content:"";display:inline-block;width:20px;height:2px;background:currentColor}.hero h1{font-size:clamp(35px,4.4vw,64px);font-weight:650;letter-spacing:-.045em;line-height:1.04;margin:12px 0}.hero .caption{color:#e2e5ea;font-size:14px;margin-bottom:20px}.primary{background:var(--mint);border-color:var(--mint);color:#102519;font-weight:650}.primary:hover{background:#d1ffdd;color:#102519}.hero .controls{position:absolute;right:4%;bottom:14%;display:flex;align-items:center;gap:8px}.icon{padding:0;width:44px;height:44px;border-radius:50%;flex-shrink:0}.hero .icon,.save,.close{background:#10151b9e;backdrop-filter:blur(12px);border:1px solid #ffffff45;color:white}.counter{margin-right:8px;font-variant-numeric:tabular-nums}
-.row{margin:0 0 18px}h2{margin:0;font-size:28px;letter-spacing:-.8px;line-height:1.12}.muted,footer{color:var(--sub);font-size:13px}.bar{display:grid;grid-template-columns:minmax(180px,1.3fr) minmax(180px,1fr) auto auto;margin-bottom:16px}.bar>*{min-width:0}.search{justify-content:flex-start;color:var(--sub);padding:9px 14px}.search input{width:100%;min-width:0;background:none;border:0;outline:none;color:var(--ink)}input::placeholder{color:var(--sub)}select{width:100%;text-overflow:ellipsis}.bar button.icon{width:46px;height:46px;border-radius:12px}
-#status{margin:12px 0 18px;font-size:14px;color:var(--sub);overflow-wrap:anywhere}#status.error,#result.error{color:var(--peach)}#status button{margin-left:10px;padding:3px 10px;min-height:34px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 18px}.tile{position:relative;min-width:0}.open{display:block;background:transparent;text-align:left;border:0;padding:0;width:100%}.thumb{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:15px;aspect-ratio:16/10;background:linear-gradient(125deg,#28303a,#212328);font-size:13px;color:var(--sub)}.thumb img{display:block;position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}.open:hover img{transform:scale(1.04)}.open:hover .label{color:var(--mint)}.info{display:flex;gap:10px;margin:12px 1px 2px;align-items:center;justify-content:space-between}.label,.author{display:block;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.label{font-weight:600;font-size:16px;letter-spacing:-.2px}.size{flex-shrink:0;font-size:12px;color:var(--sub)}.save{position:absolute;right:11px;top:11px;width:38px;height:38px;min-height:38px}.save[aria-pressed=true]{background:var(--mint);color:#183027}.save[aria-pressed=true] svg{fill:currentColor}.more{display:block;margin:28px auto 0}.empty{padding:40px 18px;text-align:center;border:1px dashed var(--line);border-radius:16px}.empty p{color:var(--sub)}footer{border-top:1px solid var(--line);margin:42px 0 0;padding:22px 0 32px;flex-wrap:wrap}
-dialog{width:min(1000px,96%);max-width:100%;padding:0;border-radius:22px;background:var(--panel);color:inherit;border:1px solid var(--line);max-height:94vh;max-height:94dvh}dialog::backdrop{background:#05080beb}.stage{position:relative;background:#0a0b0e;height:53vh;height:53dvh;display:flex;align-items:center;justify-content:center}.stage img{width:100%;height:100%;object-fit:contain}.stage.phone img{width:auto;max-width:100%;aspect-ratio:9/19.5;object-fit:cover;border-radius:18px}.stage.pc img{width:auto;aspect-ratio:16/9;max-width:100%;max-height:min(53dvh,54vw,562px);object-fit:cover}.close{position:absolute;right:14px;top:14px}.detail{padding:20px 24px}.detail h2,.detail p,.detail a{overflow-wrap:anywhere}.detail p{margin:8px 0 12px}.actions{flex-wrap:wrap;gap:8px}.actions button,.action{padding:9px 12px;font-size:14px;text-decoration:none}.detail select{width:auto;max-width:100%;font-size:14px}summary{cursor:pointer;color:var(--mint)}details{margin-top:14px}details ul{margin-bottom:0;padding-left:18px;font-size:14px;color:var(--sub)}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}.tools h2{font-size:23px;min-width:0;flex:1}
-@media(min-width:1350px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.bar select:first-child{grid-column:1/-1}.hero .controls{bottom:24px}.hero{margin-bottom:24px}.brand{font-size:19px}nav{gap:3px}nav button{padding:8px 11px}.counter{display:none}}
-@media(max-width:600px){header{padding:16px 0}.brand{font-size:18px;gap:7px}.brand svg{width:30px;height:30px}.nav-label{display:none}nav button{min-width:42px;padding:8px;gap:6px}.hero{border-radius:18px;padding:20px;height:255px}.hero .caption{font-size:12px}.hero .controls{bottom:20px;right:16px;gap:5px}.hero .icon{min-width:40px;width:40px}.row{margin-bottom:12px}h2{font-size:23px}.bar{gap:8px;grid-template-columns:minmax(0,1fr) 46px}.bar .search{grid-column:1/-1}.grid{gap:18px 10px}.thumb{aspect-ratio:1/1;border-radius:12px}.info{display:block;margin-top:8px}.label{font-size:14px}.size{display:none}.author{font-size:12px}.detail{padding:16px}.stage{height:43vh;height:43dvh}.stage.pc img{max-height:min(43dvh,54vw)}.tools{display:block}.tools select{margin-top:10px}.save{right:6px;top:6px}.hero .primary{padding:10px 13px}.actions{align-items:stretch}.actions .primary{width:100%}#total{max-width:44%;text-align:right}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-
-@supports not (aspect-ratio: 1/1){
-  .thumb{height:0;padding-bottom:62.5%}
-  .thumb span{position:absolute;top:40%;width:100%;text-align:center}
-  .stage.phone img{width:24vh}
-  .stage.pc img{width:94vh;height:52.87vh;max-height:54vw}
-  .brand svg,.eyebrow:before,nav button svg{margin-right:6px}
-  .hero .icon+.icon{margin-left:6px}
-  .actions>*{margin:4px 6px 0 0}
-  @media(max-width:600px){.thumb{padding-bottom:100%}.stage.phone img{width:19.85vh}.stage.pc img{width:76.4vh;height:43vh}}
+:root{color-scheme:dark;--bg:#151a21;--panel:#1c232c;--control:#272f39;--edge:#384451;--bright:#68cbfa;--muted:#aebdcc;--cols:4;--gap:12px;--radius:10px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{font:14px/1.35 "Segoe UI",system-ui,sans-serif;margin:0;background:var(--bg);color:#f4f8fc}
+button,select,input,a{font:inherit;color:inherit;min-width:0}
+button,select,a{cursor:pointer}
+button,select,input,.field{border:1px solid #424d5a;background:var(--control);border-radius:8px;padding:0 12px;height:36px}
+button,nav,.row,.field,header,.segment,.icon,.bar,.heading,.actions,.info,.controls,.divider{display:flex;align-items:center;gap:9px}
+button,.icon{justify-content:center;white-space:nowrap}
+button{transition:background .12s,border-color .12s}
+button:hover,select:hover{background:#354252}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--bright);outline-offset:2px}
+button[aria-pressed=true]{background:#36414e;font-weight:600}
+svg{display:block;flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+header{height:56px;background:#11171e;border-bottom:1px solid var(--edge);padding:0 18px;justify-content:space-between}
+header button{background:none;border-color:transparent;padding:0 15px}
+header svg{width:20px;height:20px}
+header [aria-pressed=true] svg{color:var(--bright)}
+header .heading{display:none}
+.icon{width:36px;min-width:36px;padding:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26vw,408px);gap:16px;padding:14px 14px 12px 18px;max-width:1800px;margin:auto}
+.library{min-width:0}
+.row{margin-bottom:14px}
+.field{flex:1;min-width:110px;max-width:360px;background:#10161d;color:var(--muted);padding-right:4px}
+.field input{background:transparent;border:0;height:100%;color:white;width:100%;padding:0 6px 0 0;outline:0}
+.field:focus-within{outline:2px solid var(--bright)}
+::placeholder{color:#a9b6c3}
+#sort{margin-left:auto}
+select{padding-right:8px;text-overflow:ellipsis}
+.segment{background:#0f151c;border:1px solid var(--edge);border-radius:8px;padding:3px;gap:2px;height:36px}
+.segment button{height:28px;width:33px;padding:0;border:0;background:transparent;border-radius:6px}
+.segment button:hover,.segment button[aria-pressed=true]{background:#343e4b}
+#pack,#playlist{flex:1}
+#grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:var(--gap)}
+.tile,.picture,.stage{position:relative;background:#202936;overflow:hidden;border-radius:var(--radius)}
+.tile{aspect-ratio:1.74;isolation:isolate;outline:1px solid #36414e;outline-offset:-1px}
+.tile .open{border:0;padding:0;width:100%;height:100%;background:transparent;color:var(--muted);font-size:12px}
+.tile:hover{outline-color:#8eacc4}
+.tile.chosen,.tile:has(.open:focus-visible){outline:3px solid var(--bright);outline-offset:-2px}
+.tile img,.picture img,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile img{transition:transform .26s ease}
+.tile:hover img{transform:scale(1.035)}
+.tile .name{position:absolute;bottom:0;inset-inline:0;background:linear-gradient(transparent,#030813e8);padding:35px 13px 11px;text-align:left;color:white;font-size:clamp(12px,1vw,15px);font-weight:600;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-shadow:0 1px 4px #000}
+.tile .save,.picture .icon{position:absolute;top:9px;right:9px;width:30px;min-width:30px;height:30px;background:#060e19a6;border-color:#ffffff24;backdrop-filter:blur(5px)}
+.save[aria-pressed=true] svg,#like[aria-pressed=true] svg{fill:var(--bright);color:var(--bright)}
+.tile .save:hover,.picture .icon:hover{background:#243549e6}
+.bar{justify-content:space-between;color:var(--muted);font-size:13px;margin-top:12px}
+.bar button{background:none;border-color:transparent;width:31px;height:31px;padding:0}
+.bar button:hover{background:#2d3743}
+#status{font-size:13px;color:var(--muted);margin:8px 0}
+#status:empty{margin:0}
+#status.error,#result.error{color:#ffbaaa}
+#empty{padding:12vh 16px;text-align:center;color:var(--muted)}
+aside{position:sticky;top:12px;align-self:start;background:var(--panel);border:1px solid #37414d;border-radius:13px;padding:14px;min-width:0}
+.picture{aspect-ratio:1.74;display:grid;place-items:center;border:1px solid var(--edge);background:#101720;color:var(--muted)}
+.picture img.fit,.stage img.fit{object-fit:contain}
+h1,h2,p{margin:0}
+h2{font-size:22px;letter-spacing:-.4px;line-height:1.28;margin:10px 0 7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info{font-size:13px;gap:8px;color:var(--muted);flex-wrap:wrap}
+.tag{background:#2a3440;padding:4px 9px;color:#f2f6fa;border-radius:7px;font-size:12px}
+.controls{margin:15px 0 10px;justify-content:space-between}
+.controls select{width:70%}
+.primary{background:var(--bright);color:#061620;border-color:#84d7fe;font-weight:700}
+.primary:hover{background:#95deff}
+#detail .main-action{width:100%;margin:9px 0}
+.actions button{flex:1}
+.divider{border-top:1px solid var(--edge);margin-top:14px;padding-top:12px;justify-content:space-between;font-weight:600}
+#source{display:block;text-decoration:none;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:4px 0 14px}
+#source[href]:hover{color:var(--bright)}
+small,#result,details,#emptyDetail{font-size:13px;color:var(--muted)}
+#result:not(:empty),details{margin-top:12px}
+details p{padding:8px 0}
+summary{cursor:pointer}
+dialog{background:#1c232cf5;color:inherit;border:1px solid #495566;padding:20px;border-radius:17px;width:min(370px,94vw);box-shadow:0 14px 50px #0007}
+dialog::backdrop{background:#030712a8;backdrop-filter:blur(5px)}
+dialog h2{margin:0 0 14px}
+dialog label{display:block;padding:6px 0}
+dialog button,dialog input[type=text]{width:100%;margin-top:9px}
+dialog input[type=checkbox]{vertical-align:middle;height:18px;width:18px;margin:0 10px 0 0;accent-color:var(--bright)}
+dialog p{color:var(--muted);margin-bottom:12px}
+#viewer{width:100%;height:100%;max-height:none;max-width:none;margin:0;padding:0;background:black;border:0;border-radius:0}
+.stage{position:absolute;inset:0;border-radius:0;background:black;display:grid;place-items:center}
+.stage.phone img,.stage.pc img{position:relative;max-width:100%;max-height:100%;border-radius:18px}
+.stage.phone img{width:min(45dvh,94vw);height:min(96dvh,200vw)}
+.stage.pc img{width:min(94vw,165dvh);height:min(52.875vw,92.8125dvh)}
+#viewer .prompt{position:absolute;bottom:max(4%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#101720eb;border:1px solid #52606d;padding:13px 16px 16px;border-radius:17px;backdrop-filter:blur(18px);width:min(92vw,315px);text-align:center}
+#clock{font-weight:700;font-size:27px;letter-spacing:.4px;color:var(--bright);font-variant-numeric:tabular-nums}
+#crop{width:100%;margin-top:7px}
+#viewer.timed .prompt{bottom:25%}
+#viewer.timed #crop{display:none}
+#mobileBack,.mobile{display:none}
+@media(max-width:1120px){:root{--gap:9px}main{gap:12px;padding-left:12px}header button{padding:0 11px}#grid{grid-template-columns:repeat(min(var(--cols),3),minmax(0,1fr))}.segment button{width:26px}#filterLabel{display:none}.tile .name{padding:24px 10px 9px}.tile .save{top:5px;right:6px;width:27px;height:27px;min-width:27px}}
+@media(max-width:880px){:root{--gap:9px}
+header{padding:0 13px;height:62px;border:0;background:var(--bg)}
+header .heading{display:flex;gap:0}header h1{font-size:25px;letter-spacing:-.5px}
+header .actions{gap:4px}
+header .actions button{padding:0;width:38px}
+header .actions button span{display:none}
+nav{position:fixed;inset:auto 0 0;z-index:3;background:#141b23f5;border-top:1px solid #35404d;padding:7px 6px max(7px,env(safe-area-inset-bottom));gap:2px;backdrop-filter:blur(10px)}
+nav button{flex-direction:column;gap:3px;font-size:11px;height:52px;border-radius:17px;flex:1;padding:0}
+nav button[aria-pressed=true]{background:#293f53;color:#a1e0ff}
+main{display:block;padding:0 13px calc(84px + env(safe-area-inset-bottom))}
+#grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#toolbar{flex-wrap:wrap;gap:9px;margin-bottom:16px}
+#toolbar .field{max-width:none;flex:1 0 100%;height:41px}
+#filterLabel{display:inline}
+#sort{flex:1}
+#density{display:none}
+.tile{aspect-ratio:1.44}
+.tile .name{font-size:13px}
+#inspector{display:none}
+body.viewing{overflow:hidden}
+body.viewing #inspector{display:block;position:fixed;inset:0;z-index:5;padding:0;border:0;background:#131a22;overflow:auto;border-radius:0}
+.picture{height:max(40dvh,245px);border:0;border-radius:0}
+.picture .icon{top:14px;right:16px}
+#mobileBack{display:flex;left:15px;right:auto}
+#detail{position:relative;z-index:1;margin-top:-15px;border-radius:22px 22px 0 0;border-top:1px solid #44515d;background:#19212a;padding:14px 18px max(25px,env(safe-area-inset-bottom))}
+#detail::before{content:"";display:block;width:43px;height:4px;border-radius:3px;background:#53606d;margin:auto}
+#detail h2{font-size:24px}
+#detail .main-action{height:44px;font-size:16px}
+.actions button{height:40px}
+.bar{font-size:12px}
+#playlistRow{flex-wrap:wrap}
+#playlist{flex-basis:100%}
 }
+@media(max-width:365px){#toolbar{gap:6px}.tile .name{font-size:11px;padding-inline:8px}#filterLabel{display:none}.bar{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="display:none" aria-hidden="true"><defs>
-<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.6 12.6C-2 6.7 5.5-.6 11 4.8l1 1 1-1C18.5-.6 26 6.7 20.4 12.6Z"/></symbol>
-<symbol id="gallery" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
-<symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
-</defs></svg>
-<div class="wrap">
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="photo" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 18 6-5 3 2 5-6 5 7"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6z"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1z"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M3 5h18M3 12h9M3 19h9m4-8 6 4-6 4z"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></symbol>
+<symbol id="controls" viewBox="0 0 24 24"><path d="M2 5h3m5 0h12M2 12h12m5 0h3M2 19h5m5 0h10"/><circle cx="7.5" cy="5" r="2.5"/><circle cx="16.5" cy="12" r="2.5"/><circle cx="9.5" cy="19" r="2.5"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="funnel" viewBox="0 0 24 24"><path d="M2 4h20l-8 9v6l-4 2v-8z"/></symbol>
+<symbol id="reload" viewBox="0 0 24 24"><path d="M20 8a9 9 0 1 0 0 8M20 2v6h-6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+<symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 3"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</svg>
 <header>
-<a class="brand" href="./index.html" id="home"><svg viewBox="0 0 38 38" aria-hidden="true" style="stroke:none"><rect width="38" height="38" rx="12" fill="#c2f1ce"/><circle cx="26" cy="12" r="4" fill="#204634"/><path d="M4 26 14 11l9 14 4-6 7 10H4Z" fill="#224b37"/></svg>All Wallpeper</a>
-<nav aria-label="Разделы">
-<button id="galleryTab" aria-label="Галерея" aria-pressed="true"><svg><use href="#gallery"/></svg><span class="nav-label">Галерея</span></button>
-<button id="favsTab" aria-label="Избранное" aria-pressed="false"><svg><use href="#heart"/></svg><span class="nav-label">Избранное</span><small id="count">0</small></button>
+<div class="heading"><h1 id="section">Library</h1></div>
+<nav aria-label="Sections">
+<button data-tab="library" aria-pressed="true"><svg><use href="#photo"/></svg>Library</button>
+<button data-tab="browse"><svg><use href="#compass"/></svg>Browse</button>
+<button data-tab="favorites"><svg><use href="#star"/></svg>Favorites</button>
+<button data-tab="playlists"><svg><use href="#list"/></svg>Playlists</button>
 </nav>
+<div class="actions">
+<button id="import" aria-label="Import wallpapers"><svg><use href="#file"/></svg><span>Import</span></button>
+<input type="file" id="files" hidden accept="image/jpeg,image/png,image/webp,image/avif" multiple>
+<button id="settings" aria-label="Settings"><svg><use href="#controls"/></svg><span>Settings</span></button>
+</div>
 </header>
 <main>
-<section class="hero" id="hero" aria-label="Рекомендуемые обои">
-<img id="cover" alt="" fetchpriority="high">
-<span class="eyebrow">Выбор галереи</span>
-<h1 id="title">Синие горы</h1>
-<div class="caption" id="caption"></div>
-<button id="inspect" class="primary">Смотреть<svg><use href="#arrow"/></svg></button>
-<div class="controls"><span class="counter" id="step"></span>
-<button id="prev" class="icon" aria-label="Предыдущие обои"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button>
-<button id="next" class="icon" aria-label="Следующие обои"><svg><use href="#arrow"/></svg></button></div>
-</section>
-<section aria-labelledby="section">
-<div class="row"><h2 id="section">Галерея</h2><span class="muted" id="total"></span></div>
-<div class="bar">
-<select aria-label="Коллекция" id="pack"><option value="">Стартовая подборка</option></select>
-<label class="search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg><input type="search" id="query" placeholder="Поиск в подборке" aria-label="Поиск в подборке"></label>
-<select aria-label="Сортировка" id="sort"><option value="default">По умолчанию</option><option value="size">Сначала лёгкие</option><option value="name">По названию</option></select>
-<button class="icon" title="Обновить каталог" aria-label="Обновить каталог" id="refresh"><svg viewBox="0 0 24 24"><path d="M20 10a8.3 8.3 0 1 0 0 5M20 4v6h-6"/></svg></button>
+<section class="library" aria-label="Wallpapers">
+<div class="row" id="toolbar">
+<label class="field"><svg><use href="#search"/></svg><input id="query" type="search" aria-label="Search wallpapers" placeholder="Search wallpapers"></label>
+<button id="filters" aria-label="Filter wallpapers"><svg><use href="#funnel"/></svg><span id="filterLabel">Filters</span></button>
+<select id="sort" aria-label="Sort by"><option value="">Default order</option><option value="name">Name</option><option value="size">Smallest first</option><option value="large">Largest first</option></select>
+<div class="segment" id="density" role="group" aria-label="Tile size"><button>S</button><button aria-pressed="true">M</button><button>L</button><button>XL</button></div>
+<button class="icon" id="refresh" aria-label="Refresh catalog"><svg><use href="#reload"/></svg></button>
 </div>
-<div role="status" id="status"></div>
-<div class="grid" id="grid"></div>
-<div class="empty" id="empty" hidden><h3 id="nothing"></h3><p id="hint"></p><button id="reset">В галерею</button></div>
-<button class="more" id="more" hidden>Показать ещё</button>
+<div class="row" id="packRow" hidden><select id="pack" aria-label="Folder"></select></div>
+<div class="row" id="playlistRow" hidden><select id="playlist" aria-label="Playlist"></select><button id="newPlaylist">New playlist</button><button id="deletePlaylist">Delete playlist</button></div>
+<p id="status" role="status"></p>
+<div id="grid"></div>
+<p id="empty" hidden></p>
+<div class="bar"><span id="total"></span><div id="pager" class="actions"><button id="prev" aria-label="Previous page"><svg><use href="#left"/></svg></button><span id="page"></span><button id="next" aria-label="Next page"><svg><use href="#right"/></svg></button></div></div>
 </section>
-</main>
-<footer><span>All Wallpeper · Изображения из проектов на GitHub</span><a href="https://github.com/skrepka56/all-wallpeper#все-источники" target="_blank" rel="noopener">Авторы и источники ↗</a></footer>
+<aside id="inspector" aria-label="Wallpaper details">
+<p id="emptyDetail">Select a wallpaper to see its details.</p>
+<div id="selected" hidden>
+<div class="picture">
+<span id="hint"></span>
+<img id="cover" alt="">
+<button id="mobileBack" class="icon" aria-label="Back to gallery"><svg><use href="#left"/></svg></button>
+<button id="inspect" class="icon" aria-label="Full preview"><svg><use href="#expand"/></svg></button>
 </div>
-<dialog id="viewer" aria-labelledby="pictureName">
-<div class="stage" id="stage"><img id="large" alt=""><button class="icon close" aria-label="Закрыть" id="close" autofocus><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-<div class="detail">
-<div class="tools"><h2 id="pictureName"></h2><select id="crop" aria-label="Примерить обои"><option value="">Целиком</option><option value="pc">Монитор · 16:9</option><option value="phone">Телефон · 9:19,5</option></select></div>
-<p class="muted" id="meta"></p>
+<div id="detail">
+<h2 id="title"></h2>
+<div class="info"><span id="format" class="tag"></span><span id="size" class="tag"></span><span id="resolution"></span></div>
+<label class="controls">Preview<select id="fit"><option value="fill">Fill screen</option><option value="fit">Fit to screen</option></select></label>
+<button id="download" class="main-action primary">Download original</button>
+<button id="trial" class="main-action"><svg><use href="#time"/></svg>Try for one minute</button>
+<div class="divider">Collection</div>
+<a id="source" target="_blank" rel="noopener"></a>
 <div class="actions">
-<button id="download" class="primary"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Скачать оригинал</button>
-<button id="like"><svg><use href="#heart"/></svg><span id="likeLabel">В избранное</span></button>
-<a id="original" class="action" target="_blank" rel="noopener">Файл на GitHub ↗</a>
+<button id="like"><svg><use href="#star"/></svg><span id="likeLabel">Favorite</span></button>
+<button id="add"><svg><use href="#list"/></svg>Playlist</button>
 </div>
-<p class="muted" role="status" id="result"></p>
-<details id="guide"><summary>Как установить обои</summary>
-<ul><li><b>Windows</b> — скачайте файл, щёлкните по нему правой кнопкой и выберите «Сделать фоновым изображением рабочего стола».</li>
-<li><b>Linux</b> — в настройках фона рабочего стола укажите скачанный файл.</li>
-<li><b>Android</b> — откройте файл в галерее, выберите «Установить как» → «Обои» и нужный экран.</li></ul>
-</details>
-</div></dialog>
-<noscript>Включите JavaScript или откройте коллекцию на GitHub.</noscript>
+<p id="result" role="status"></p>
+<details id="guide"><summary>How to set your wallpaper</summary><p>Download the original, then choose the saved image in your device’s wallpaper settings. On Windows, right-click the image and choose “Set as desktop background”.</p></details>
+</div>
+</div>
+</aside>
+</main>
+<dialog id="options"><h2>Settings</h2><p>All Wallpeper · Web Edition 2.0.0</p><p>Favorites and playlists are saved in this browser. Imported pictures stay on this device for this tab only.</p><button id="reset">Reset layout and filters</button><button id="clear">Forget imported pictures</button><button data-close>Done</button></dialog>
+<dialog id="filterDialog"><h2>Filter wallpapers</h2><div id="filterChoices"></div><button data-close>Cancel</button></dialog>
+<dialog id="listDialog"><h2>Playlists</h2><div id="choices"></div><form id="create"><input type="text" id="listName" maxlength="40" placeholder="New playlist name" aria-label="New playlist name" required><button class="primary">Create playlist</button></form><button data-close>Done</button></dialog>
+<dialog id="viewer" aria-label="Full preview">
+<div id="stage" class="stage"><img id="large" alt=""></div>
+<div class="prompt">
+<strong id="question">Preview</strong>
+<div id="clock" hidden>01:00</div>
+<select id="crop" aria-label="Frame"><option value="">Fill screen</option><option value="fit">Fit to screen</option><option value="phone">Phone</option><option value="pc">Desktop</option></select>
+<div class="actions"><button id="close">Back</button><button id="keep" class="primary">Download</button></div>
+</div>
+</dialog>
 <script>
-"use strict";
+'use strict';
 const root = 'https://github.com/skrepka56/all-wallpeper';
 const api = 'https://api.github.com/repos/skrepka56/all-wallpeper/git/trees/';
 const raw = 'https://raw.githubusercontent.com/skrepka56/all-wallpeper/main/';
+const bundled = {"folders":[{"path":"0Crazy-0--walls","sha":"15862b333ce27f3e7d576f67f9c4bed6582025d0"},{"path":"Abhi-audemars--AnimeWalls","sha":"8705c5f8f97bc09880ce53a3c5a81f992d377b9a"},{"path":"AlexandrosLiaskos--Awesome_Wallpapers","sha":"c4d49819bbdfe88582d020037d4ce214aa058d26"},{"path":"AngelJumbo--gruvbox-wallpapers","sha":"29ac7da41f67c1f1e0cf1139e75f658d39b814f4"},{"path":"Asthetic--AnimeBackgrounds","sha":"2b0aafff6111f614b0e3ecee98ed2e08ba6efe46"},{"path":"Axenide--Wallpapers","sha":"59d39fa4a25003f66268518bc3f51d137a42ff64"},{"path":"D3Ext--aesthetic-wallpapers","sha":"0f2bfc92d135eb8fdfc354ca664f40d5d99a52ca"},{"path":"DenverCoder1--minimalistic-wallpaper-collection","sha":"19ed05d3fc1d3ab922c9becd1ff8ed2cad1abb0f"},{"path":"Exodia-OS--exodia-backgrounds","sha":"b9eef593dcbea90e7869e3f8bc61ce9c0cedeead"},{"path":"FrenzyExists--wallpapers","sha":"492ebb4f08150506b35f57538e70ee9099bb2c71"},{"path":"Hash-Studios--Prism","sha":"2f66eb10ad877a660dba3dd08e372a7857179813"},{"path":"ISCARI0TXD--dotfiles-and-wallpapers","sha":"576302c4e139fd86767e192c6a930fabd296f600"},{"path":"ItsTerm1n4l--Wallpapers","sha":"c7977087ca43563c32d16cfb6af458d5719239b7"},{"path":"Joao2Pereira1--Wallpapers","sha":"2d0e6a1bf0cfe15118a67f3877acdbd46b777c19"},{"path":"JoshuaThadi--Wall-E-Desk","sha":"fa0e6b26ef56f019fd439ccb5a157a900a69bc78"},{"path":"LpCodes--wallpaper","sha":"81d6d3d240926b2088efcf6b8ec041e19d9a6b87"},{"path":"Majestic9169--wallpapers","sha":"721d3f59c0d51c51477909140a4073b24e8e295e"},{"path":"MilesCorporate--The-Wallpaper-Collection","sha":"54578568f7d9d035f8f2a4088338a109df8f31be"},{"path":"Mvcvalli--mobile-wallpapers","sha":"445a248e358caba3bf1a201d7e206da43d3c34e0"},{"path":"Nix3l--wallpapers","sha":"bb693c91e39014c0977f49e98e50ffe89819d8ce"},{"path":"Reborn-Android-Live-Wallpapers--RE-Android-Live-Wallpapers","sha":"b18ee4620e54e4bfb51ad0e2501bf6de5b23b421"},{"path":"SNIPPIK--wallpapers","sha":"912975d7da28781458bbfaf90196a90f03b7c188"},{"path":"Samyc2002--Anime-Wallpapers","sha":"7dbc3b6df93e4a28c33d9059f5b5751a95a01fbe"},{"path":"SleepyCatHey--CozyPixels","sha":"fda91b4f14e7bdd7eb2ea1d4b997daaf9ed16d81"},{"path":"Tekkwn1--Reph-Android-Wallpapers-Port","sha":"3b51e8408fb0708e5fc9901864e90fba9f4fbd51"},{"path":"ThePrimeagen--anime","sha":"0c9eb501ba3f559908226eabffef07c02ef03833"},{"path":"Vishwajith-Shettigar--Anime-Wallpapers-Android","sha":"5f60386a7408da6f33175e6b3651da811cbb4e72"},{"path":"WaifuPX-DG--WaifuPX","sha":"74fd1d4676f9ed6192060b07cab314578844d423"},{"path":"ammargitham--WallFlow","sha":"9d7c20c83f8ef31d3ff27bed4cf0ef408a322edc"},{"path":"anotherhadi--awesome-wallpapers","sha":"d617891d30e3bf28b27609efa5aad69aeae023a0"},{"path":"b4skyx--dotfiles","sha":"f76411fd49f26f0afe80b109b8ddb9cbafbfff16"},{"path":"dconnolly--chromecast-backgrounds","sha":"3e43c1d078521a5b6bb156b7a94d4e6d8780abde"},{"path":"deadduck-09--FireWalls","sha":"6e5972bb9fb614ce79a6bbabb77e0648cffd8593"},{"path":"dharmx--walls","sha":"fdc7d6af145d70465bf0c1930099b25aa4d33b84"},{"path":"djhanus--wallpaper-collection","sha":"aa95f88aac1ead7adebdcc690d1784203f12845d"},{"path":"dpejoh--awesome-wallpapers","sha":"55bfec6518e897a6e72cb7af586dd3d72c9d41be"},{"path":"dusklinux--images","sha":"01f04d517b659724c8769a3d80a573c0000b29a1"},{"path":"elementary--wallpapers","sha":"7ba32716c8c6a476a1f1cfd24f4ed4566beb9e04"},{"path":"fenggit--phwalls-wallpapers","sha":"7a67f191d562596cebde4fd29199a5d6ec366dcc"},{"path":"fr0st-xyz--wallz","sha":"3d78953ec230639240409a6f89f37ba5db39e679"},{"path":"gh0stzk--dotfiles","sha":"8466071faac6f49922d7fdaa356764dd097ccfe0"},{"path":"kitsunebishi--Wallpapers","sha":"d16441cae643e477f72d1de07f943be0b8f23ef7"},{"path":"krishna4a6av--Wallpapers","sha":"c29a6e23116559f2385821dea8799f8e63426976"},{"path":"limhenry--earthview","sha":"568d450949f929024fc904f81ca3fbb28b3d30a7"},{"path":"linuxdotexe--nordic-wallpapers","sha":"6ff5116c600ff34174f92560aeb3aa18f1c99488"},{"path":"logicyugi--Backgrounds","sha":"6cb88ce18c7d134eaa0f4ab0539106e5ec6fb259"},{"path":"lordofhunger--wallpapers","sha":"5c8b5aa8cb519cd2593341c23038ad2bd94a5c62"},{"path":"makccr--wallpapers","sha":"6322fd452496533664f8320752f25bf55ce3db5e"},{"path":"markcc06--mobile-wallpapers-hd","sha":"587011e42311b4f89c7770186da07a9d07746ee9"},{"path":"michaelScopic--Wallpapers","sha":"7e41c5dbaf0d843265ba1fb189b9ecac6a09fbcf"},{"path":"mut-ex--wallpapers","sha":"7a054fee565088657f61d15e189cde5289fb1e0d"},{"path":"muzei--muzei","sha":"6a87a12e0b512747b8f211d267840b177f7d3e8e"},{"path":"mylinuxforwork--wallpaper","sha":"5e660060fd59c1d35f30dd5a40c4a3c23e94d70b"},{"path":"nevil-ing--AnimeInk-Anime-WallPaper","sha":"41af65442cb4f0646c535c96c3ebbf35ec8510a4"},{"path":"obrotowy--wallpapers-mobile","sha":"07eec4ae634dea1000b324f080b309f8fe66983b"},{"path":"orangci--walls-catppuccin-mocha","sha":"61a6721e3acd0d124e7379e51253f63149ab7c17"},{"path":"pop-os--wallpapers","sha":"2269ada3f70b901a2aaecfbac7f41b1ee2d87952"},{"path":"raven2cz--public-wallpapers","sha":"0f24108194710c38f90f6af54daa751321f9dedb"},{"path":"sayimburak--wallpapers","sha":"82288eb84fba68348511502a59496021966b3f53"},{"path":"sewergweller--walls","sha":"7851c7e6e2a8718607936880242916d96b22cf16"},{"path":"theUnixe--4K-Wallpaper","sha":"981cafde5c909c5f109774cb3e4fc48ce7aa8446"},{"path":"vyrx-dev--Wallpapers","sha":"508305099eaf5273bb55db66af3c6176af9faa4e"},{"path":"whoisYoges--lwalpapers","sha":"d9aded201a143f26a871748c0a180ada85e9eb68"},{"path":"yuripreparatore--Studio-Ghibli-Nord-Wallpapers","sha":"00ce816806fcb67c09567c42b5184cad787af709"},{"path":"zhichaoh--catppuccin-wallpapers","sha":"f83725196b0b41f1c5bdd0beec895e8848a60980"}],"chosen":[["DenverCoder1--minimalistic-wallpaper-collection/images/wheazzy-blue_mountains.jpg",125422,"Blue Mountains"],["dharmx--walls/unsorted/a_car_on_a_wet_road.jpg",349275,"Pink Sunset"],["dharmx--walls/architecture/a_white_tower_with_a_blue_sky.jpg",374332,"White Tower"],["dharmx--walls/unsorted/a_bicycle_parked_on_a_street.jpg",321498,"After Sunset"],["dharmx--walls/unsorted/a_group_of_lanterns_from_a_building.jpg",531499,"Japanese Lanterns"],["dharmx--walls/mountain/a_mountain_with_snow_on_top_and_a_body_of_water.jpg",448718,"Mountain Lake"],["dharmx--walls/monochrome/a_stone_walkway_leading_to_a_lighthouse.jpg",225095,"Lighthouse"],["dharmx--walls/architecture/a_train_on_a_track.jpg",187868,"City Express"],["dharmx--walls/nature/a_mountain_range_with_snow_on_top.jpg",232921,"Golden Peak"],["dharmx--walls/monochrome/a_foggy_forest_with_trees_01.jpg",134117,"Misty Woods"],["dharmx--walls/architecture/a_city_alley_with_buildings_and_power_lines.jpg",173375,"Alleyway"],["linuxdotexe--nordic-wallpapers/wallpapers/underwater.png",135505,"Underwater"]]}
+;
 const $ = id => document.getElementById(id);
-const encoded = path => path.split('/').map(encodeURIComponent).join('/');
-const size = n => n < 1048576 ? Math.ceil(n/1024)+' КБ' : (n/1048576).toFixed(1).replace('.',',')+' МБ';
-const collection = path => path.split('/')[0].replace('--',' / ');
-const label = item => item.title || item.path.split('/').pop().replace(/\.[^.]+$/,'').replace(/_/g,' ');
-const extension = path => path.split('.').pop().toUpperCase();
-const imagePath = path => typeof path === 'string' && /\.(jpe?g|png|webp|avif)$/i.test(path)
-  && !path.split('/').some(x=>!x || x==='..' || x==='.');
-const picks = [
-  [
-    "DenverCoder1--minimalistic-wallpaper-collection/images/wheazzy-blue_mountains.jpg",
-    125422,
-    "Синие горы"
-  ],
-  [
-    "DenverCoder1--minimalistic-wallpaper-collection/images/unknown-whale_tail_at_sunset.jpg",
-    125330,
-    "Кит на закате"
-  ],
-  [
-    "linuxdotexe--nordic-wallpapers/wallpapers/underwater.png",
-    135505,
-    "Под водой"
-  ],
-  [
-    "dharmx--walls/minimal/a_moon_and_clouds_in_the_sky.jpg",
-    120639,
-    "Лунные облака"
-  ],
-  [
-    "zhichaoh--catppuccin-wallpapers/dithered/lighthouse.png",
-    105578,
-    "Маяк"
-  ],
-  [
-    "DenverCoder1--minimalistic-wallpaper-collection/images/alejagalesa-pink_landscape.jpg",
-    105827,
-    "Розовый горизонт"
-  ],
-  [
-    "linuxdotexe--nordic-wallpapers/wallpapers/ign_nordhills.png",
-    135635,
-    "Северные холмы"
-  ],
-  [
-    "AngelJumbo--gruvbox-wallpapers/wallpapers/minimalistic/sunset.png",
-    200861,
-    "Тёплое солнце"
-  ],
-  [
-    "DenverCoder1--minimalistic-wallpaper-collection/images/alejagalesa-starry_night.jpg",
-    161025,
-    "Звёздная ночь"
-  ],
-  [
-    "dharmx--walls/minimal/a_tree_with_pink_leaves.jpg",
-    160374,
-    "Розовое дерево"
-  ],
-  [
-    "DenverCoder1--minimalistic-wallpaper-collection/images/altos_odyssey-balloon_over_blue_mountains.jpg",
-    98832,
-    "Над горами"
-  ],
-  [
-    "dharmx--walls/minimal/a_city_skyline_with_a_pink_sky.png",
-    268136,
-    "Вечерний город"
-  ]
-].map(([path,size,title])=>({path,size,title}));
-// Cached public directory names allow initial browsing when GitHub rate limits the API.
-const fallback = [
-  {
-    "path": "0Crazy-0--walls",
-    "sha": "15862b333ce27f3e7d576f67f9c4bed6582025d0"
-  },
-  {
-    "path": "Abhi-audemars--AnimeWalls",
-    "sha": "8705c5f8f97bc09880ce53a3c5a81f992d377b9a"
-  },
-  {
-    "path": "AlexandrosLiaskos--Awesome_Wallpapers",
-    "sha": "c4d49819bbdfe88582d020037d4ce214aa058d26"
-  },
-  {
-    "path": "AngelJumbo--gruvbox-wallpapers",
-    "sha": "29ac7da41f67c1f1e0cf1139e75f658d39b814f4"
-  },
-  {
-    "path": "Asthetic--AnimeBackgrounds",
-    "sha": "2b0aafff6111f614b0e3ecee98ed2e08ba6efe46"
-  },
-  {
-    "path": "Axenide--Wallpapers",
-    "sha": "59d39fa4a25003f66268518bc3f51d137a42ff64"
-  },
-  {
-    "path": "D3Ext--aesthetic-wallpapers",
-    "sha": "0f2bfc92d135eb8fdfc354ca664f40d5d99a52ca"
-  },
-  {
-    "path": "DenverCoder1--minimalistic-wallpaper-collection",
-    "sha": "19ed05d3fc1d3ab922c9becd1ff8ed2cad1abb0f"
-  },
-  {
-    "path": "FrenzyExists--wallpapers",
-    "sha": "492ebb4f08150506b35f57538e70ee9099bb2c71"
-  },
-  {
-    "path": "Hash-Studios--Prism",
-    "sha": "2f66eb10ad877a660dba3dd08e372a7857179813"
-  },
-  {
-    "path": "ISCARI0TXD--dotfiles-and-wallpapers",
-    "sha": "576302c4e139fd86767e192c6a930fabd296f600"
-  },
-  {
-    "path": "ItsTerm1n4l--Wallpapers",
-    "sha": "c7977087ca43563c32d16cfb6af458d5719239b7"
-  },
-  {
-    "path": "Joao2Pereira1--Wallpapers",
-    "sha": "2d0e6a1bf0cfe15118a67f3877acdbd46b777c19"
-  },
-  {
-    "path": "JoshuaThadi--Wall-E-Desk",
-    "sha": "fa0e6b26ef56f019fd439ccb5a157a900a69bc78"
-  },
-  {
-    "path": "LpCodes--wallpaper",
-    "sha": "81d6d3d240926b2088efcf6b8ec041e19d9a6b87"
-  },
-  {
-    "path": "Majestic9169--wallpapers",
-    "sha": "721d3f59c0d51c51477909140a4073b24e8e295e"
-  },
-  {
-    "path": "MilesCorporate--The-Wallpaper-Collection",
-    "sha": "54578568f7d9d035f8f2a4088338a109df8f31be"
-  },
-  {
-    "path": "Mvcvalli--mobile-wallpapers",
-    "sha": "445a248e358caba3bf1a201d7e206da43d3c34e0"
-  },
-  {
-    "path": "Nix3l--wallpapers",
-    "sha": "bb693c91e39014c0977f49e98e50ffe89819d8ce"
-  },
-  {
-    "path": "Reborn-Android-Live-Wallpapers--RE-Android-Live-Wallpapers",
-    "sha": "b18ee4620e54e4bfb51ad0e2501bf6de5b23b421"
-  },
-  {
-    "path": "SNIPPIK--wallpapers",
-    "sha": "912975d7da28781458bbfaf90196a90f03b7c188"
-  },
-  {
-    "path": "Samyc2002--Anime-Wallpapers",
-    "sha": "7dbc3b6df93e4a28c33d9059f5b5751a95a01fbe"
-  },
-  {
-    "path": "SleepyCatHey--CozyPixels",
-    "sha": "fda91b4f14e7bdd7eb2ea1d4b997daaf9ed16d81"
-  },
-  {
-    "path": "Tekkwn1--Reph-Android-Wallpapers-Port",
-    "sha": "3b51e8408fb0708e5fc9901864e90fba9f4fbd51"
-  },
-  {
-    "path": "ThePrimeagen--anime",
-    "sha": "0c9eb501ba3f559908226eabffef07c02ef03833"
-  },
-  {
-    "path": "Vishwajith-Shettigar--Anime-Wallpapers-Android",
-    "sha": "5f60386a7408da6f33175e6b3651da811cbb4e72"
-  },
-  {
-    "path": "WaifuPX-DG--WaifuPX",
-    "sha": "74fd1d4676f9ed6192060b07cab314578844d423"
-  },
-  {
-    "path": "ammargitham--WallFlow",
-    "sha": "9d7c20c83f8ef31d3ff27bed4cf0ef408a322edc"
-  },
-  {
-    "path": "anotherhadi--awesome-wallpapers",
-    "sha": "d617891d30e3bf28b27609efa5aad69aeae023a0"
-  },
-  {
-    "path": "b4skyx--dotfiles",
-    "sha": "f76411fd49f26f0afe80b109b8ddb9cbafbfff16"
-  },
-  {
-    "path": "dconnolly--chromecast-backgrounds",
-    "sha": "3e43c1d078521a5b6bb156b7a94d4e6d8780abde"
-  },
-  {
-    "path": "deadduck-09--FireWalls",
-    "sha": "6e5972bb9fb614ce79a6bbabb77e0648cffd8593"
-  },
-  {
-    "path": "dharmx--walls",
-    "sha": "fdc7d6af145d70465bf0c1930099b25aa4d33b84"
-  },
-  {
-    "path": "djhanus--wallpaper-collection",
-    "sha": "aa95f88aac1ead7adebdcc690d1784203f12845d"
-  },
-  {
-    "path": "dpejoh--awesome-wallpapers",
-    "sha": "55bfec6518e897a6e72cb7af586dd3d72c9d41be"
-  },
-  {
-    "path": "dusklinux--images",
-    "sha": "01f04d517b659724c8769a3d80a573c0000b29a1"
-  },
-  {
-    "path": "elementary--wallpapers",
-    "sha": "7ba32716c8c6a476a1f1cfd24f4ed4566beb9e04"
-  },
-  {
-    "path": "fenggit--phwalls-wallpapers",
-    "sha": "7a67f191d562596cebde4fd29199a5d6ec366dcc"
-  },
-  {
-    "path": "fr0st-xyz--wallz",
-    "sha": "3d78953ec230639240409a6f89f37ba5db39e679"
-  },
-  {
-    "path": "gh0stzk--dotfiles",
-    "sha": "8466071faac6f49922d7fdaa356764dd097ccfe0"
-  },
-  {
-    "path": "kitsunebishi--Wallpapers",
-    "sha": "d16441cae643e477f72d1de07f943be0b8f23ef7"
-  },
-  {
-    "path": "krishna4a6av--Wallpapers",
-    "sha": "c29a6e23116559f2385821dea8799f8e63426976"
-  },
-  {
-    "path": "limhenry--earthview",
-    "sha": "568d450949f929024fc904f81ca3fbb28b3d30a7"
-  },
-  {
-    "path": "linuxdotexe--nordic-wallpapers",
-    "sha": "6ff5116c600ff34174f92560aeb3aa18f1c99488"
-  },
-  {
-    "path": "logicyugi--Backgrounds",
-    "sha": "6cb88ce18c7d134eaa0f4ab0539106e5ec6fb259"
-  },
-  {
-    "path": "lordofhunger--wallpapers",
-    "sha": "5c8b5aa8cb519cd2593341c23038ad2bd94a5c62"
-  },
-  {
-    "path": "makccr--wallpapers",
-    "sha": "6322fd452496533664f8320752f25bf55ce3db5e"
-  },
-  {
-    "path": "markcc06--mobile-wallpapers-hd",
-    "sha": "587011e42311b4f89c7770186da07a9d07746ee9"
-  },
-  {
-    "path": "michaelScopic--Wallpapers",
-    "sha": "7e41c5dbaf0d843265ba1fb189b9ecac6a09fbcf"
-  },
-  {
-    "path": "mut-ex--wallpapers",
-    "sha": "7a054fee565088657f61d15e189cde5289fb1e0d"
-  },
-  {
-    "path": "muzei--muzei",
-    "sha": "6a87a12e0b512747b8f211d267840b177f7d3e8e"
-  },
-  {
-    "path": "mylinuxforwork--wallpaper",
-    "sha": "5e660060fd59c1d35f30dd5a40c4a3c23e94d70b"
-  },
-  {
-    "path": "nevil-ing--AnimeInk-Anime-WallPaper",
-    "sha": "41af65442cb4f0646c535c96c3ebbf35ec8510a4"
-  },
-  {
-    "path": "obrotowy--wallpapers-mobile",
-    "sha": "07eec4ae634dea1000b324f080b309f8fe66983b"
-  },
-  {
-    "path": "orangci--walls-catppuccin-mocha",
-    "sha": "61a6721e3acd0d124e7379e51253f63149ab7c17"
-  },
-  {
-    "path": "pop-os--wallpapers",
-    "sha": "2269ada3f70b901a2aaecfbac7f41b1ee2d87952"
-  },
-  {
-    "path": "raven2cz--public-wallpapers",
-    "sha": "0f24108194710c38f90f6af54daa751321f9dedb"
-  },
-  {
-    "path": "sayimburak--wallpapers",
-    "sha": "82288eb84fba68348511502a59496021966b3f53"
-  },
-  {
-    "path": "sewergweller--walls",
-    "sha": "7851c7e6e2a8718607936880242916d96b22cf16"
-  },
-  {
-    "path": "theUnixe--4K-Wallpaper",
-    "sha": "981cafde5c909c5f109774cb3e4fc48ce7aa8446"
-  },
-  {
-    "path": "vyrx-dev--Wallpapers",
-    "sha": "508305099eaf5273bb55db66af3c6176af9faa4e"
-  },
-  {
-    "path": "whoisYoges--lwalpapers",
-    "sha": "d9aded201a143f26a871748c0a180ada85e9eb68"
-  },
-  {
-    "path": "yuripreparatore--Studio-Ghibli-Nord-Wallpapers",
-    "sha": "00ce816806fcb67c09567c42b5184cad787af709"
-  },
-  {
-    "path": "zhichaoh--catppuccin-wallpapers",
-    "sha": "f83725196b0b41f1c5bdd0beec895e8848a60980"
-  }
-];
+const all = selector => [...document.querySelectorAll(selector)];
+const mobile = matchMedia('(max-width: 880px)');
+const encode = path => path.split('/').map(encodeURIComponent).join('/');
+const label = item => item.title || item.path.split('/').pop().replace(/\.[^.]+$/,'').replaceAll('_',' ');
+const extension = item => item.path.split('.').pop().toUpperCase();
+const bytes = n => n < 1048576 ? Math.ceil(n/1024)+' KB' : (n/1048576).toFixed(1)+' MB';
+const safe = path => typeof path==='string' && path.length < 4096 && !/[\x00-\x1f:\\]/.test(path)
+  && path.split('/').every(x=>x && x!=='.' && x!=='..');
+const imagePath = path => safe(path) && /\.(jpe?g|png|webp|avif)$/i.test(path);
+const valid = item => item && imagePath(item.path) && Number.isSafeInteger(item.size) && item.size>0 && item.size<=41943040;
+const validFolder = f => f && safe(f.path) && !f.path.startsWith('.') && /^[0-9a-f]{40,64}$/.test(f.sha);
+const picks = data => data.chosen.filter(Array.isArray).map(([path,size,title])=>({path,size,title:typeof title==='string'?title:''})).filter(valid);
+const imageURL = item => imports.get(item.path)?.url || raw+encode(item.path);
+const collection = item => imports.has(item.path)?'This device':item.path.includes('/')?item.path.split('/')[0].replace('--',' / '):'Library';
 const key = 'allwallpeper.favorites.v1';
-const cache = new Map();
-let packs = fallback, featured = 0, favorites = [], selected = null, saved = false;
-let current = picks, shown = [], position = 0, job, notice = '', noticeError = false;
+const listKey = 'allwallpeper.playlists.v1';
+const cache = new Map(), imports = new Map(), lists = new Map();
+let favorites=[], folderJob, catalogJob, downloadJob, timer, active=null;
+let folders=bundled.folders, library=picks(bundled), folder=[], tab='library';
+let page=0, shown=[], density=1, filter=0, selectionForList;
+const sizes=[[5,20],[4,12],[3,9],[2,4]];
+const perPage=()=>mobile.matches?12:sizes[density][1];
+const liked = item => favorites.some(x=>x.path===item.path);
+const persistable = items=>items.filter(valid);
 try {
-  const list = JSON.parse(localStorage.getItem(key) || '[]');
-  if(Array.isArray(list)) favorites = list.filter(f=>f && imagePath(f.path) && Number.isFinite(f.size));
-} catch {}
-function feature(n) {
-  featured = (n+picks.length)%picks.length;
-  const item = picks[featured];
-  $('title').textContent = item.title;
-  $('caption').textContent = item.path.split('--')[0]+'  ·  '+extension(item.path)+'  ·  '+size(item.size);
-  $('step').textContent = (featured+1)+' / '+picks.length;
-  $('cover').hidden = false;
-  $('cover').src = raw+encoded(item.path);
-}
-$('cover').onerror=()=>{$('cover').hidden=true};
-$('prev').onclick=()=>feature(featured-1);
-$('next').onclick=()=>feature(featured+1);
-$('inspect').onclick=()=>inspect(picks[featured]);
-function fillPacks(){
-  const before = $('pack').value;
-  $('pack').length = 1;
-  for (const p of packs) $('pack').add(new Option(collection(p.path),p.path));
-  if(packs.some(p=>p.path===before)) $('pack').value=before;
-}
-function message(text,err=false){
-  $('status').textContent=text;
-  $('status').classList.toggle('error',err);
-  if(err){
-    const retry=document.createElement('button');
-    retry.textContent='Повторить';
-    retry.onclick=reload;
-    $('status').append(retry);
+  const items=JSON.parse(localStorage.getItem(key)||'[]');
+  if(Array.isArray(items)) favorites=persistable(items);
+  for(const [title,items] of JSON.parse(localStorage.getItem(listKey)||'[]')){
+    if(typeof title==='string' && Array.isArray(items)) lists.set(title,persistable(items));
   }
+} catch {}
+function persist(){
+  try{
+    localStorage.setItem(key,JSON.stringify(persistable(favorites)));
+    localStorage.setItem(listKey,JSON.stringify([...lists].map(([title,items])=>[title,persistable(items)])));
+  } catch {message('Storage unavailable. Your selections will last for this session only.',true)}
 }
-async function tree(ref,recursive,signal){
-  const response=await fetch(api+ref+(recursive?'?recursive=1':''),{signal,credentials:'omit',cache:'no-cache'});
-  if(response.status===403 || response.status===429) throw Error('GitHub временно ограничил запросы. Попробуйте позже.');
-  if(!response.ok) throw Error('Не удалось получить каталог с GitHub (HTTP '+response.status+').');
-  const body=await response.json();
-  if(!Array.isArray(body.tree)) throw Error('GitHub прислал каталог в неизвестном формате.');
-  return body;
+function message(text,error=false){
+  $('status').textContent=text;
+  $('status').classList.toggle('error',error);
 }
-function fail(e){
-  return e instanceof TypeError ? 'Нет связи с GitHub. Проверьте подключение.' : e.message;
+function result(text,error=false){
+  $('result').textContent=text;
+  $('result').classList.toggle('error',error);
 }
-function begin(){
-  if(job)job.abort();
-  job=new AbortController();
-  return job.signal;
+function foldersMenu(){
+  const before=$('pack').value;
+  $('pack').replaceChildren(...folders.map(f=>new Option(f.path.replace('--',' / '),f.path)));
+  if(folders.some(f=>f.path===before)) $('pack').value=before;
+}
+async function request(url,signal){
+  const response=await fetch(url,{signal,credentials:'omit',cache:'no-cache'});
+  if(response.status===403||response.status===429)throw Error('GitHub rate limit reached. Please try later.');
+  if(!response.ok)throw Error('GitHub returned HTTP '+response.status+'.');
+  return response.json();
+}
+function parseTree(nodes,prefix=''){
+  const seen=new Set();
+  return nodes.filter(n=>{
+    if(n.type!=='blob'||n.mode==='120000'||!valid(n)||seen.has(n.sha||n.path))return false;
+    seen.add(n.sha||n.path);
+    return true;
+  }).map(n=>({path:prefix+n.path,size:n.size}));
 }
 async function reload(){
-  const signal=begin();
-  message('Проверяем коллекции на GitHub…');
+  catalogJob?.abort();
+  catalogJob=new AbortController();
+  const {signal}=catalogJob;
+  message('Checking the catalog…');
   try{
-    const data=await tree('main',false,signal);
+    let dirs, next;
+    try{
+      const data=await request(raw+'.wallpeper/catalog.json',signal);
+      dirs=data.folders.filter(validFolder);
+      next=picks(data);
+      if(!dirs.length&&!next.length)throw Error('Empty catalog');
+    }catch{
+      if(signal.aborted)return;
+      const data=await request(api+'main',signal);
+      if(data.truncated)throw Error('Partial catalog');
+      dirs=data.tree.filter(n=>n.type==='tree'&&validFolder(n));
+      next=[...parseTree(data.tree),...library.filter(x=>x.path.includes('/'))];
+    }
     if(signal.aborted)return;
-    const updated=data.tree.filter(f=>f.type==='tree' && f.path.includes('--') && /^[0-9a-f]{40,64}$/.test(f.sha));
-    if(!updated.length || data.truncated) throw Error('Не удалось обновить полный список коллекций.');
-    packs=updated.sort((a,b)=>a.path.localeCompare(b.path,'en'));
-    fillPacks();
+    folders=dirs.sort((a,b)=>a.path.localeCompare(b.path,'en'));
+    library=next;
+    foldersMenu();
     cache.clear();
-    notice='';noticeError=false;
-  }catch(e){
+    message('');
+    if(tab==='browse')await chooseFolder();
+    else if(tab==='library')render();
+  }catch{
     if(signal.aborted)return;
-    notice=fail(e)+' Показан сохранённый список.';
-    noticeError=true;
+    message('GitHub is unavailable. Using the saved catalog. Refresh to retry.',true);
+    if(tab==='browse')await chooseFolder();
   }
-  if(!saved) await choose(); else render();
 }
-async function choose(){
-  const signal=begin();
-  const pack=packs.find(f=>f.path===$('pack').value);
-  if(!pack){
-    current=picks;render();return;
-  }
-  if(cache.has(pack.sha)){
-    current=cache.get(pack.sha);
-    render();return;
-  }
-  current=null;
-  render();message('Открываем '+collection(pack.path)+'…');
+async function chooseFolder(){
+  folderJob?.abort();
+  const pack=folders.find(f=>f.path===$('pack').value);
+  if(!pack){folder=[];render();return}
+  const folderKey=pack.path+'@'+pack.sha;
+  if(cache.has(folderKey)){folder=cache.get(folderKey);message('');render();return}
+  folderJob=new AbortController();
+  const {signal}=folderJob;
+  folder=[];render();message('Loading folder…');
   try{
-    const data=await tree(pack.sha,true,signal);
+    const data=await request(api+pack.sha+'?recursive=1',signal);
     if(signal.aborted)return;
-    current=data.tree.filter(f=>f.type==='blob' && f.mode!=='120000' && f.size>0 && imagePath(f.path))
-      .map(f=>({path:pack.path+'/'+f.path,size:f.size}));
-    current.truncated=data.truncated;
-    cache.set(pack.sha,current);
+    folder=parseTree(data.tree,pack.path+'/');
+    if(cache.size>=5)cache.delete(cache.keys().next().value);
+    cache.set(folderKey,folder);
+    message(data.truncated?'GitHub returned only part of this folder.':'');
     render();
   }catch(e){
-    if(signal.aborted)return;
-    message(fail(e),true);
-    const a=document.createElement('a');
-    a.href=root+'/tree/main/'+encoded(pack.path);
-    a.textContent='Открыть коллекцию на GitHub ↗';a.target='_blank';a.rel='noopener';
-    $('status').append(' ',a);
+    if(!signal.aborted)message(e.message+' Refresh to retry.',true);
   }
 }
-const liked=item=>favorites.some(x=>x.path===item.path);
-function likeLabels(){
-  $('count').textContent=favorites.length;
-  if(selected){
-    $('like').setAttribute('aria-pressed',liked(selected));
-    $('likeLabel').textContent=liked(selected)?'В избранном':'В избранное';
+function switchTab(section){
+  folderJob?.abort();
+  tab=section;
+  page=0;
+  message('');
+  $('query').value='';
+  for(const button of all('[data-tab]')){
+    button.setAttribute('aria-pressed',button.dataset.tab===tab);
+    if(button.dataset.tab===tab)$('section').textContent=button.textContent;
   }
+  $('packRow').hidden=tab!=='browse';
+  $('playlistRow').hidden=tab!=='playlists';
+  if(tab==='browse')chooseFolder();
+  else render();
+}
+for(const button of all('[data-tab]'))button.onclick=()=>switchTab(button.dataset.tab);
+$('pack').onchange=()=>{page=0;$('query').value='';chooseFolder()};
+$('refresh').onclick=reload;
+function setLike(){
+  if(!active)return;
+  $('likeLabel').textContent=liked(active)?'Saved':'Favorite';
+  $('like').setAttribute('aria-pressed',liked(active));
 }
 function toggle(item){
-  if(liked(item))favorites=favorites.filter(x=>x.path!==item.path);else favorites.unshift(item);
-  try{localStorage.setItem(key,JSON.stringify(favorites))}catch{
-    message('Браузер не дал доступ к хранилищу. Избранное сохранится только до закрытия страницы.');
-  }
-  likeLabels();
-  if(saved)render();else document.querySelectorAll('.save').forEach(el=>{
-    if(el.dataset.path===item.path) el.setAttribute('aria-pressed',liked(item));
-  });
+  if(liked(item))favorites=favorites.filter(x=>x.path!==item.path);
+  else favorites.unshift(item);
+  persist();
+  if(tab==='favorites'){closeDetail();render();return}
+  setLike();
+  for(const button of all('.save'))if(button.dataset.path===item.path)button.setAttribute('aria-pressed',liked(item));
 }
 function tile(item){
-  const card=document.createElement('article');
-  card.className='tile';
-  card.innerHTML='<button class="open"><span class="thumb"><span>Загрузка…</span></span><span class="info"><span class="label"></span><span class="size"></span></span><span class="author muted"></span></button><button class="icon save"><svg><use href="#heart"/></svg></button>';
-  const el=css=>card.querySelector(css);
-  el('.label').textContent=label(item);
-  el('.author').textContent=collection(item.path);
-  el('.size').textContent=size(item.size);
-  const img=new Image();
-  img.alt='';img.loading='lazy';img.decoding='async';
-  img.onload=()=>{el('.thumb span').textContent=''};
-  img.onerror=()=>{img.remove();el('.thumb span').textContent='Превью недоступно'};
-  // Avoid downloading many large original images while scrolling.
-  if(item.size<=4194304){
-    img.src=raw+encoded(item.path);el('.thumb').append(img);
-  }else el('.thumb span').textContent='Посмотреть · '+size(item.size);
-  el('.open').onclick=()=>inspect(item);
-  const like=el('.save');
-  like.dataset.path=item.path;
-  like.setAttribute('aria-pressed',liked(item));
-  like.setAttribute('aria-label','Избранное · '+label(item));
-  like.onclick=()=>toggle(item);
-  return card;
+  const article=document.createElement('article');
+  article.className='tile';
+  article.dataset.path=item.path;
+  article.innerHTML='<button class="open"><span class="notice"></span><span class="name"></span></button><button class="icon save"><svg><use href="#star"/></svg></button>';
+  const find=selector=>article.querySelector(selector);
+  find('.name').textContent=label(item);
+  find('.open').title=label(item)+' · '+bytes(item.size);
+  find('.open').onclick=()=>select(item,true);
+  const note=find('.notice');
+  note.textContent=item.size>4194304?'View · '+bytes(item.size):'Loading…';
+  if(item.size<=4194304||imports.has(item.path)){
+    const img=new Image();
+    img.alt='';img.loading='lazy';img.decoding='async';
+    img.onload=()=>note.textContent='';
+    img.onerror=()=>{img.remove();note.textContent='Preview unavailable'};
+    img.src=imageURL(item);
+    find('.open').prepend(img);
+  }
+  const save=find('.save');
+  save.dataset.path=item.path;
+  save.setAttribute('aria-label','Favorite '+label(item));
+  save.setAttribute('aria-pressed',liked(item));
+  save.onclick=()=>toggle(item);
+  return article;
 }
-function more(){
-  const next=shown.slice(position,position+12);
-  $('grid').append(...next.map(tile));
-  position+=next.length;
-  $('more').hidden=position>=shown.length;
-  $('more').textContent='Показать ещё · '+Math.max(0,shown.length-position);
-}
+const filterNames=['All formats','JPEG','PNG','WebP','AVIF','Under 1 MB','This device'];
 function render(){
-  likeLabels();
-  $('hero').hidden=saved;
-  $('section').textContent=saved?'Избранное':'Галерея';
-  $('galleryTab').setAttribute('aria-pressed',!saved);
-  $('favsTab').setAttribute('aria-pressed',saved);
-  $('pack').disabled=saved;
-  const source=saved?favorites:current;
-  const q=$('query').value.trim().toLowerCase();
-  shown=(source||[]).filter(x=>(x.path+' '+label(x)).toLowerCase().includes(q));
+  const source=tab==='favorites'?favorites:tab==='browse'?folder:tab==='playlists'?(lists.get($('playlist').value)||[]):[...imports.values()].reverse().map(x=>x.item).concat(library);
+  const query=$('query').value.toLowerCase().trim();
+  shown=source.filter(item=>{
+    if(query&&!(item.path+' '+label(item)).toLowerCase().includes(query))return false;
+    return [true,/^JPE?G$/.test(extension(item)),extension(item)==='PNG',extension(item)==='WEBP',extension(item)==='AVIF',item.size<1048576,imports.has(item.path)][filter];
+  });
   if($('sort').value==='size')shown.sort((a,b)=>a.size-b.size);
-  if($('sort').value==='name')shown.sort((a,b)=>label(a).localeCompare(label(b),'ru',{numeric:true}));
-  position=0;$('grid').textContent='';more();
-  $('empty').hidden=!!shown.length || !source;
-  $('nothing').textContent=q?'Совпадений нет':saved?'Пока ничего не сохранено':'Нет изображений для просмотра';
-  $('hint').textContent=q?'Попробуйте другое название или очистите поиск.':saved?'Нажмите на сердце на карточке обоев.':'Выберите другую коллекцию.';
-  $('reset').textContent=q?'Очистить поиск':'В галерею';
-  $('total').textContent=saved?'Сохранено на устройстве':packs.length+' коллекций';
-  if(!source){message('Загружаем…');return}
-  if(source.truncated)message('GitHub вернул только часть коллекции. Доступно файлов: '+shown.length+'.');
-  else if(noticeError&&!saved)message(notice,true);
-  else message('Изображений: '+shown.length+(source===picks?' · Для просмотра остальных выберите коллекцию.':''));
+  if($('sort').value==='large')shown.sort((a,b)=>b.size-a.size);
+  if($('sort').value==='name')shown.sort((a,b)=>label(a).localeCompare(label(b),'en',{numeric:true}));
+  const pages=Math.max(1,Math.ceil(shown.length/perPage()));
+  page=Math.max(0,Math.min(page,pages-1));
+  const items=shown.slice(page*perPage(),(page+1)*perPage());
+  $('grid').replaceChildren(...items.map(tile));
+  $('empty').hidden=!!items.length;
+  $('empty').textContent=query||filter?'No matches. Try a different search or filter.':tab==='favorites'?'Select a star to save a wallpaper here.':tab==='playlists'?'Create a playlist, then choose Playlist on any wallpaper.':'No wallpapers available in this folder.';
+  $('total').textContent=shown.length.toLocaleString('en')+' wallpaper'+(shown.length===1?'':'s')+'   ·   '+(items.length?1:0)+' selected';
+  $('pager').hidden=pages===1;
+  $('page').textContent=(page+1)+' / '+pages;
+  $('prev').disabled=!page;
+  $('next').disabled=page===pages-1;
+  select(items.find(x=>x.path===active?.path)||items.find(x=>x.size<=4194304)||items[0]);
 }
-function switchTo(favs){
-  saved=favs;$('query').value='';
-  if(saved){if(job)job.abort();render()}else choose();
-}
-$('favsTab').onclick=()=>switchTo(true);
-$('galleryTab').onclick=()=>switchTo(false);
-$('home').onclick=e=>{e.preventDefault();$('pack').value='';switchTo(false);window.scrollTo(0,0)};
-$('reset').onclick=()=>{
-  if($('query').value){$('query').value='';render()}
-  else{$('pack').value='';switchTo(false)}
-};
-$('pack').onchange=()=>switchTo(false);
-$('query').oninput=render;
-$('sort').onchange=render;
-$('more').onclick=more;
-$('refresh').onclick=reload;
-function result(text,error=false){
-  $('result').textContent=text;$('result').classList.toggle('error',error);
-}
-function inspect(item){
-  selected=item;
-  $('pictureName').textContent=label(item);
-  $('original').href=root+'/blob/main/'+encoded(item.path);
-  $('stage').className='stage';
-  $('crop').value='';
-  $('guide').open=false;
-  const meta=collection(item.path)+' · '+extension(item.path)+' · '+size(item.size);
-  $('meta').textContent=meta;
-  const photo=$('large');
-  photo.alt=label(item);
-  photo.onload=()=>{$('meta').textContent=meta+' · '+photo.naturalWidth+' × '+photo.naturalHeight};
-  photo.onerror=()=>result('Не удалось открыть превью. Проверьте файл на GitHub.',true);
-  photo.src=raw+encoded(item.path);
+function select(item,explicit=false){
+  if(($('viewer').open||document.body.classList.contains('viewing'))&&!explicit&&active)return;
+  downloadJob?.abort();
+  active=item;
+  $('selected').hidden=!item;
+  $('emptyDetail').hidden=!!item;
+  for(const card of all('.tile'))card.classList.toggle('chosen',card.dataset.path===item?.path);
+  if(!item)return;
+  if(explicit&&mobile.matches){
+    document.body.classList.add('viewing');
+    $('inspector').scrollTop=0;
+    $('mobileBack').focus({preventScroll:true});
+  }
+  const local=imports.has(item.path);
+  $('title').textContent=label(item);
+  $('title').title=label(item);
+  $('format').textContent=extension(item);
+  $('size').textContent=bytes(item.size);
+  $('source').textContent=collection(item)+(local?' · This session only':' ↗');
+  if(local)$('source').removeAttribute('href');
+  else $('source').href=root+'/blob/main/'+encode(item.path);
+  $('resolution').textContent='';
   $('download').disabled=false;
-  likeLabels();result('Примерка меняет только вид превью. Файл сохранится целиком.');
-  $('viewer').showModal();
+  $('guide').open=false;
+  setLike();result('');
+  const photo=$('cover');
+  photo.alt=label(item);
+  photo.onload=()=>{
+    $('hint').textContent='';
+    $('resolution').textContent=photo.naturalWidth+' × '+photo.naturalHeight;
+  };
+  photo.onerror=()=>{photo.hidden=true;$('hint').textContent='Preview unavailable'};
+  const load=explicit||item.size<=4194304||local;
+  photo.hidden=!load;
+  $('hint').textContent=load?'Loading…':'Select this wallpaper to load it';
+  if(load)photo.src=imageURL(item);
 }
-$('crop').onchange=()=>{$('stage').className='stage '+$('crop').value};
-$('like').onclick=()=>toggle(selected);
+function closeDetail(){
+  document.body.classList.remove('viewing');
+  const card=all('.tile').find(c=>c.dataset.path===active?.path);
+  if(card)card.querySelector('.open').focus({preventScroll:true});
+}
+$('mobileBack').onclick=closeDetail;
+$('query').oninput=$('sort').onchange=()=>{page=0;render()};
+$('prev').onclick=()=>{page--;render()};
+$('next').onclick=()=>{page++;render()};
+$('fit').onchange=()=>$('cover').classList.toggle('fit',$('fit').value==='fit');
+$('like').onclick=()=>toggle(active);
+mobile.onchange=()=>{closeDetail();render()};
+function sizeGrid(i){
+  density=i;
+  document.documentElement.style.setProperty('--cols',sizes[i][0]);
+  all('#density button').forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+  page=Math.max(0,Math.floor(shown.findIndex(x=>x.path===active?.path)/perPage()));
+  render();
+}
+all('#density button').forEach((btn,i)=>btn.onclick=()=>sizeGrid(i));
+$('filters').onclick=()=>$('filterDialog').showModal();
+for(const [index,title] of filterNames.entries()){
+  const btn=document.createElement('button');
+  btn.textContent=title;
+  btn.onclick=()=>{
+    filter=index;
+    $('filterLabel').textContent=filter?title:'Filters';
+    $('filters').setAttribute('aria-pressed',!!filter);
+    $('filterDialog').close();
+    page=0;render();
+  };
+  $('filterChoices').append(btn);
+}
+$('settings').onclick=()=>$('options').showModal();
+$('reset').onclick=()=>{
+  filter=0;
+  $('filterLabel').textContent='Filters';
+  $('filters').setAttribute('aria-pressed',false);
+  $('query').value=$('sort').value='';
+  $('fit').value='fill';
+  $('fit').onchange();
+  $('options').close();sizeGrid(1);
+};
+all('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+function fillLists(title=$('playlist').value){
+  $('playlist').replaceChildren(...[...lists.keys()].map(key=>new Option(key,key)));
+  if(lists.has(title))$('playlist').value=title;
+  $('deletePlaylist').disabled=!lists.size;
+}
+function editLists(item){
+  $('listName').setCustomValidity('');
+  selectionForList=item;
+  $('choices').replaceChildren();
+  $('listName').value='';
+  if(item)for(const [title,items] of lists){
+    const row=document.createElement('label');
+    const box=document.createElement('input');
+    box.type='checkbox';
+    box.checked=items.some(x=>x.path===item.path);
+    box.onchange=()=>{
+      if(box.checked)items.push(item);
+      else items.splice(items.findIndex(x=>x.path===item.path),1);
+      persist();
+    };
+    row.append(box,document.createTextNode(title));
+    $('choices').append(row);
+  }
+  $('listDialog').showModal();
+}
+$('add').onclick=()=>editLists(active);
+$('newPlaylist').onclick=()=>editLists(null);
+$('create').onsubmit=e=>{
+  e.preventDefault();
+  const title=$('listName').value.trim();
+  if(!title||lists.has(title)){
+    $('listName').setCustomValidity('Choose a unique, non-empty name.');
+    $('listName').reportValidity();return;
+  }
+  lists.set(title,selectionForList?[selectionForList]:[]);
+  persist();fillLists(title);
+  $('listDialog').close();
+  if(selectionForList)result('Added to “'+title+'”.');
+};
+$('listName').oninput=()=>$('listName').setCustomValidity('');
+$('listDialog').onclose=()=>{if(tab==='playlists'){closeDetail();render()}};
+$('playlist').onchange=()=>{page=0;render()};
+$('deletePlaylist').onclick=()=>{
+  if(!confirm('Delete this playlist? The original files will stay in place.'))return;
+  lists.delete($('playlist').value);
+  persist();fillLists();render();
+};
+let serial=0;
+$('import').onclick=()=>$('files').click();
+$('files').onchange=()=>{
+  let count=0;
+  for(const file of $('files').files){
+    if(!imagePath(file.name)||file.size>41943040||file.size===0)continue;
+    const path='local:'+ ++serial+'/'+file.name;
+    imports.set(path,{item:{path,size:file.size},url:URL.createObjectURL(file)});
+    count++;
+  }
+  $('files').value='';
+  $('reset').click();
+  switchTab('library');
+  message('Imported '+count+' files for this tab only. Supported images up to 40 MB stay on this device.');
+};
+$('clear').onclick=()=>{
+  for(const {url} of imports.values())URL.revokeObjectURL(url);
+  imports.clear();
+  favorites=persistable(favorites);
+  for(const [key,items] of lists)lists.set(key,persistable(items));
+  $('options').close();render();
+};
+function preview(timed){
+  clearInterval(timer);
+  const item=active;
+  $('viewer').classList.toggle('timed',timed);
+  $('question').textContent=timed?'Download this wallpaper?':'Preview';
+  $('clock').hidden=!timed;
+  $('clock').textContent='01:00';
+  $('large').alt=label(item);
+  $('large').src=imageURL(item);
+  $('crop').value=$('fit').value==='fit'?'fit':'';
+  $('crop').onchange();
+  $('viewer').showModal();
+  if(timed){
+    const end=Date.now()+60000;
+    timer=setInterval(()=>{
+      const left=Math.ceil((end-Date.now())/1000);
+      if(left<=0){$('viewer').close();return}
+      $('clock').textContent=left===60?'01:00':'00:'+String(left).padStart(2,'0');
+    },250);
+  }
+}
+$('inspect').onclick=()=>preview(false);
+$('trial').onclick=()=>preview(true);
+$('crop').onchange=()=>$('stage').className='stage '+$('crop').value;
 $('close').onclick=()=>$('viewer').close();
-$('viewer').onclick=e=>{if(e.target===$('viewer')) $('viewer').close()};
-let downloadJob;
-$('viewer').onclose=()=>{if(downloadJob)downloadJob.abort();selected=null;$('large').onerror=null;$('large').removeAttribute('src')};
+$('viewer').onclose=()=>{if(!$('viewer').open){clearInterval(timer);$('large').removeAttribute('src')}};
+$('keep').onclick=()=>{$('viewer').close();$('download').click()};
+document.onkeydown=e=>{
+  if(document.querySelector('dialog[open]'))return;
+  if(e.key==='Escape')closeDetail();
+  if((e.ctrlKey||e.metaKey)&&e.key==='f'&&!document.body.classList.contains('viewing')){
+    e.preventDefault();$('query').focus();$('query').select();
+  }
+};
 $('download').onclick=async()=>{
-  const item=selected;
+  const item=active;
   downloadJob=new AbortController();
   const {signal}=downloadJob;
-  $('download').disabled=true;result('Загружаем оригинал…');
+  $('download').disabled=true;result('Preparing the original…');
   try{
-    const res=await fetch(raw+encoded(item.path),{signal,credentials:'omit'});
-    if(!res.ok)throw Error('HTTP '+res.status);
-    const file=await res.blob();
-    if(signal.aborted)return;
-    if(!file.type.startsWith('image/')) throw Error('Недоступный формат');
-    const url=URL.createObjectURL(file);
-    const a=document.createElement('a');
-    a.href=url;a.download=item.path.split('/').pop();
-    document.body.append(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-    result('Файл передан браузеру. Если загрузка не началась, откройте его на GitHub.');
+    const local=imports.get(item.path);
+    let url=local?.url;
+    if(!local){
+      const response=await fetch(imageURL(item),{signal,credentials:'omit'});
+      if(!response.ok)throw Error('Download failed');
+      const file=await response.blob();
+      if(signal.aborted)return;
+      if(!file.type.startsWith('image/')||file.size>41943040)throw Error('Unsupported image');
+      url=URL.createObjectURL(file);
+      setTimeout(()=>URL.revokeObjectURL(url),60000);
+    }
+    const link=document.createElement('a');
+    link.href=url;link.download=item.path.split('/').pop();
+    document.body.append(link);link.click();link.remove();
+    result('Sent to your browser. Choose the saved file in your wallpaper settings.');
     $('guide').open=true;
-  }catch(e){
-    if(!signal.aborted)result('Загрузка недоступна. Откройте файл на GitHub и выберите Download raw file.',true);
+  }catch{
+    if(!signal.aborted)result('Download failed. Open the collection link and choose Download raw file on GitHub.',true);
   }finally{if(!signal.aborted)$('download').disabled=false}
 };
-fillPacks();feature(0);render();reload();
+foldersMenu();fillLists();render();reload();
 </script>
 </body>
 </html>

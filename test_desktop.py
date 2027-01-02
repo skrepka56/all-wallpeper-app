@@ -14,7 +14,7 @@ class TestDesktop(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.path = Path(temp.name) / 'Дождь $x;пейзаж &.JPG'
+        self.path = Path(temp.name) / 'Rain $x;forêt &.JPG'
         self.path.write_bytes(b'\xff\xd8\xff' + bytes(50))
         mock = patch.object(d.subprocess,'run')
         self.cmd = mock.start()
@@ -75,11 +75,11 @@ class TestDesktop(unittest.TestCase):
     @patch('desktop.apply')
     def test_cli(self,apply):
         with patch.object(sys,'argv',['desktop.py',str(self.path)]),redirect_stdout(StringIO()):
-            for answer in ('нет','', '12'):
+            for answer in ('no','', '12'):
                 with patch('builtins.input',return_value=answer):
                     self.assertEqual(d.main(),0)
                     apply.assert_not_called()
-            with patch('builtins.input',return_value='ДА'):
+            with patch('builtins.input',return_value='YES'):
                 self.assertEqual(d.main(),0)
                 apply.assert_called_once_with(self.path)
 

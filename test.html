@@ -1,64 +1,75 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Проверка галереи · All Wallpeper</title>
+<title>Gallery checks · All Wallpeper</title>
 <style>
-body{font:16px/1.6 system-ui,sans-serif;background:#101214;color:white;margin:24px}h1{font-size:24px}a{color:#b9f3ca}strong{display:block;color:#b9f3ca}
-section{display:inline-block;vertical-align:top;margin:0 14px 14px 0}iframe{margin:15px 0;border:1px solid #48515d;border-radius:12px;background:#151a20}
+body{font:16px/1.6 system-ui,sans-serif;background:#141b23;color:#fff;margin:24px}
+h1{font-size:24px}a,strong{color:#69ccfa}strong{display:block}
+section{display:inline-block;vertical-align:top;margin:0 14px 14px 0}
+iframe{margin:12px 0;border:1px solid #48515d;border-radius:12px;background:#151a20}
 .error{color:#ffad94}
 </style>
-<h1>Проверка галереи</h1>
-<p>Три размера экрана. Проверка без скачивания обоев и изменения избранного. <a href="./">К галерее</a></p>
+<h1>Web gallery checks</h1>
+<p>Serve this folder over HTTP. Tests use the real catalog without changing your saved selections or downloading a file to disk. <a href="./index.html">Open gallery</a></p>
 <main></main>
 <script>
 'use strict';
-async function check(w,h) {
-  const section = document.createElement('section');
-  const result = document.createElement('strong');
-  const view = document.createElement('iframe');
-  const info = w+' × '+h;
-  result.textContent=info+' · Проверка…';
-  view.width=w;
-  view.height=h;
-  view.title='Галерея '+info;
+function check(w,h){
+  const section=document.createElement('section');
+  const result=document.createElement('strong');
+  const view=document.createElement('iframe');
+  const info=w+' × '+h;
+  result.textContent=info+' · Checking…';
+  view.width=w;view.height=h;view.title='Gallery '+info;
   section.append(result,view);
   document.querySelector('main').append(section);
-  const verify=(test,reason)=>{if(!test) throw Error(reason)};
-  const pause=()=>new Promise(resolve=>setTimeout(resolve,150));
+  const verify=(test,reason)=>{if(!test)throw Error(reason)};
+  const pause=()=>new Promise(resolve=>setTimeout(resolve,120));
   view.onload=async()=>{
-    try {
+    try{
       const doc=view.contentDocument;
       const by=id=>doc.getElementById(id);
-      let limit=100;
-      while(limit-- && (!by('cover').naturalWidth || by('status').textContent.includes('Проверяем')))await pause();
-      verify(by('cover').naturalWidth,'не загрузилась обложка');
-      verify(by('pack').options.length>1,'нет коллекций');
-      verify(doc.querySelectorAll('.tile').length===12,'проверьте стартовую подборку');
-      const fits=()=>verify(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'есть горизонтальная прокрутка');
+      const fire=(id,event)=>by(id).dispatchEvent(new view.contentWindow.Event(event));
+      let limit=180;
+      while(limit--&&by('status').textContent.includes('Checking'))await pause();
+      verify(limit>0,'Catalog timeout');
+      verify(!by('status').classList.contains('error'),'Using the bundled catalog');
+      verify(by('pack').options.length,'Missing folders');
+      verify(doc.querySelectorAll('.tile').length>0,'Missing tiles');
+      const fits=()=>verify(doc.documentElement.scrollWidth<=doc.documentElement.clientWidth,'Horizontal overflow');
       fits();
-      const old=by('title').textContent;
-      by('next').click();
-      verify(by('title').textContent!==old,'не переключается слайд');
-      by('prev').click();
+      const item=doc.querySelector('.tile .open');
+      item.click();
+      verify(by('title').textContent,'Missing wallpaper title');
+      verify(by('inspector').clientWidth>0,'Inspector did not open');
+      fits();
       by('inspect').click();
-      verify(by('viewer').open,'превью не открылось');
-      for (const mode of ['phone','pc']) {
+      verify(by('viewer').open,'Preview did not open');
+      for(const mode of ['phone','pc','fit']){
         by('crop').value=mode;
-        by('crop').dispatchEvent(new Event('change'));
-        verify(by('stage').classList.contains(mode),'не работает примерка');
-        verify(by('viewer').scrollWidth<=by('viewer').clientWidth,'превью выходит за границы');
+        fire('crop','change');
+        verify(by('stage').classList.contains(mode),'Frame did not change');
+        verify(by('viewer').scrollWidth<=by('viewer').clientWidth,'Preview overflow');
       }
       by('close').click();
-      by('query').value='wheazzy-blue_mountains';
-      by('query').dispatchEvent(new Event('input'));
-      verify(doc.querySelectorAll('.tile').length===1,'поиск не выделил один файл');
+      by('trial').click();
+      verify(!by('clock').hidden&&by('clock').textContent==='01:00','Missing countdown');
+      by('close').click();
+      by('mobileBack').click();
+      by('query').value='__no_such_result_xyz_239101__';
+      fire('query','input');
+      verify(doc.querySelectorAll('.tile').length===0,'Search did not filter');
       by('query').value='';
-      by('query').dispatchEvent(new Event('input'));
+      fire('query','input');
+      if(w>880){
+        by('density').lastElementChild.click();
+        verify(doc.querySelectorAll('.tile').length<=4,'Tile sizing failed');
+        by('density').children[1].click();
+      }
       fits();
-      if(by('status').classList.contains('error'))throw Error('открыта резервная копия списка');
-      result.textContent=info+' · Пройдено · '+(by('pack').options.length-1)+' коллекций';
-    } catch(e) {
+      result.textContent=info+' · Passed · '+by('pack').options.length+' folders';
+    }catch(e){
       result.textContent=info+' · '+e.message;
       result.classList.add('error');
     }

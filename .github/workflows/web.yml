@@ -1,0 +1,65 @@
+name: Web gallery
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'test.html', 'desktop.py', 'test_desktop.py', '.github/workflows/web.yml']
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Exercise desktop helper and browser layouts
+        run: |
+          set -euo pipefail
+          if ! /usr/bin/python3 -c 'import tkinter'; then
+            sudo apt-get update -q
+            sudo apt-get install -y python3-tk
+          fi
+          /usr/bin/python3 -m unittest test_desktop
+          python3 -m pip install --disable-pip-version-check --quiet selenium==4.35.0
+          python3 -m http.server 8118 --bind 127.0.0.1 > /tmp/web.log 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          python3 - <<'PY'
+          import shutil
+          from selenium import webdriver
+          from selenium.webdriver.common.by import By
+          from selenium.webdriver.chrome.service import Service
+          from selenium.webdriver.support.ui import WebDriverWait
+          options = webdriver.ChromeOptions()
+          options.add_argument("--headless=new")
+          options.add_argument("--disable-dev-shm-usage")
+          with webdriver.Chrome(service=Service(shutil.which("chromedriver")), options=options) as driver:
+              driver.get("http://127.0.0.1:8118/test.html")
+              def results(browser):
+                  labels = [s.text for s in browser.find_elements(By.CSS_SELECTOR, "main strong")]
+                  return labels if len(labels)==3 and all("Checking" not in s for s in labels) else None
+              labels = WebDriverWait(driver, 60).until(results)
+              print(labels)
+              if not all("· Passed ·" in s for s in labels):
+                  raise RuntimeError("One or more gallery checks failed")
+              driver.set_window_size(1440,920)
+              driver.get("http://127.0.0.1:8118/index.html")
+              WebDriverWait(driver, 60).until(lambda b: b.execute_script(
+                  'return Array.from(document.querySelectorAll(".tile img")).filter(i=>i.naturalWidth>0).length>=10'))
+              driver.save_screenshot("web.png")
+          PY
+          mkdir -p dist
+          cp index.html dist/All-Wallpeper-Web.html
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: previews-Web
+          path: web.png
+          retention-days: 7
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: final-Web
+          path: dist/All-Wallpeper-Web.html
+          if-no-files-found: error
