@@ -33,6 +33,17 @@ Each release includes [SHA-256 checksums](https://github.com/skrepka56/all-wallp
 
 ## Live wallpapers (optional, desktop)
 
+### Browse and download
+
+Click **Live** in the top bar on Windows or Linux (Python and Rust). Pick a title to see a looping preview. **Pause preview** holds the current frame. The seven previews are sampled from the actual videos and bundled for offline viewing. No player, account, API key or background video download is required.
+
+- **Download MP4** saves just the selected silent 1920 × 1080 video. The app checks its size and SHA-256 before saving it in the edition’s local data folder under `Motion`. Use **Open folder** (Python) or **Copy file path** (Rust). To remove or repair a file, stop playback, remove that MP4 and select the title again. Existing files are never overwritten.
+- **Apply** checks the saved copy again and starts the separate Frame player. If unavailable, use **Player settings** to locate Frame. Downloading alone never changes the desktop. Use **Player settings → Stop playback** to stop.
+- Six original loops from [this project](motion) are served from a pinned GitHub revision. [Moon Phases Loop](https://science.nasa.gov/svs/moon-phases-loop/) downloads directly from NASA (Goddard Scientific Visualization Studio / Ernie Wright). If a provider replaces a file, the app rejects the new bytes until the catalog is updated. [Credits](THIRD_PARTY.md#motion-catalog).
+- The other source links open websites, not additional in-app downloads. Check each site’s terms and use **Settings → Live wallpapers → Play local video or image** for permitted local files. This curated set is not a mirror of Frame’s Discover feeds or Steam Workshop.
+
+### Set up the player
+
 Both desktop editions can use [frame-rust 3.9.1](https://github.com/aliumutidiz/frame-rust/releases/tag/v3.9.1) as a separate player. Static wallpapers, browsing and playlists still work without it. The existing Portable, Setup, AppImage and DEB packages do not bundle Frame or install it for you.
 
 1. Install the official Frame release or unpack its full Windows portable package. Keep its companion files intact. On Linux, follow the [desktop-specific setup](https://github.com/aliumutidiz/frame-rust/blob/v3.9.1/docs/linux/USER_GUIDE.md); Frame needs Wayland. Enable the Frame extension on GNOME. Plasma 6 requires the experimental Frame wallpaper plugin. Hyprland uses experimental layer-shell support. X11 playback is not verified. On Windows, the separate Frame 3.9.1 packages are [unsigned](https://github.com/aliumutidiz/frame-rust/blob/v3.9.1/README.md); verify the download before use.

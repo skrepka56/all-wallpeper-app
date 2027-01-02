@@ -3,6 +3,7 @@
 mod catalog;
 mod install;
 mod frame_live;
+mod motion;
 mod theme;
 mod view;
 
@@ -25,7 +26,7 @@ const TYPES:[&str;6]=["All formats","JPEG","PNG","WebP","Under 1 MiB","Local fil
 const PLACEMENTS:[&str;3]=["Fill","Fit","Original"];
 const PAGE_CACHE:usize=64;
 #[derive(PartialEq,Eq,Clone,Copy)]
-enum Dialog { Albums,Settings,Live,Filter,Sort,Placement,Confirm,Lists,Add,Delete }
+enum Dialog { Discover,Albums,Settings,Live,Filter,Sort,Placement,Confirm,Lists,Add,Delete }
 enum Message {
     Catalog(Result<Catalog,String>),
     Album(Folder,Result<Vec<Photo>,String>),
@@ -36,7 +37,7 @@ enum Message {
 }
 struct Original { path:String,raw:Arc<Vec<u8>>,texture:TextureHandle,size:(u32,u32) }
 struct Gallery {
-    live:frame_live::Session,
+    motion:motion::Library,live:frame_live::Session,
     ctx:Context, agent:ureq::Agent, tx:Sender<Message>,rx:Receiver<Message>,
     cat:Catalog, state:State,tab:usize,album:Option<Folder>,album_photos:Vec<Photo>,
     filter:usize,sort:usize,query:String,album_query:String,page:usize,filtered:Vec<Photo>,
@@ -60,7 +61,7 @@ impl Gallery {
         theme::init(ctx);
         let (tx,rx)=channel();
         let mut ui=Self{
-            live:frame_live::Session::new(),
+            motion:motion::Library::default(),live:frame_live::Session::new(),
             ctx:ctx.clone(),agent:catalog::network(),tx,rx,
             cat:catalog::parse(BUNDLED).expect("bundled catalog"),
             state:if test {State{scale:1,..Default::default()}} else {State::read()},

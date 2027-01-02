@@ -9,7 +9,7 @@ target = "All-Wallpaper-Python-Windows-x64-Portable" if win else "All-Wallpaper-
 base = Path("native/desktop")
 cmd = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
        "--onefile", "--windowed", "--noupx", "--name", target,
-       "--add-data", "native/catalog.json:.", "--add-data", "native/desktop/icon.png:.",
+       "--add-data", "native/catalog.json:.", "--add-data", "native/motion:motion", "--add-data", "native/desktop/icon.png:.",
        "--add-data", "LICENSE:licenses/All-Wallpaper", "--add-data", "THIRD_PARTY.md:licenses/All-Wallpaper",
        "--add-data", "native/desktop/licenses:licenses/Qt",
        "--icon", str(base / ("icon.ico" if win else "icon.png"))]

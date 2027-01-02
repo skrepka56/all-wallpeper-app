@@ -74,5 +74,30 @@ class LiveTests(unittest.TestCase):
             spawn.assert_called_once_with(self.root / "frame-rust.exe", [])
 
 
+class DownloadTests(unittest.TestCase):
+    def test_store_and_verify_without_player(self):
+        import json
+        import motion
+        root = Path(__file__).resolve().parents[1]
+        with TemporaryDirectory() as tmp:
+            for item in json.loads((root / "motion/index.json").read_text("utf-8")):
+                if item["id"] == "moon":
+                    self.assertEqual(motion.url(item, ""), motion.MOON)
+                    continue
+                name = item["id"] + ".mp4"
+                data = (root.parent / "motion" / name).read_bytes()
+                dest = Path(tmp) / name
+                motion.store(item, data, dest)
+                self.assertEqual(dest.read_bytes(), data)
+                with self.assertRaises(FileExistsError):
+                    motion.store(item, data, dest)
+                dest.unlink()
+                with self.assertRaises(ValueError):
+                    motion.store(item, data[:-1], dest)
+                with self.assertRaises(ValueError):
+                    motion.store(item, bytes(len(data)), dest)
+                self.assertFalse(dest.exists())
+
+
 if __name__ == "__main__":
     unittest.main()

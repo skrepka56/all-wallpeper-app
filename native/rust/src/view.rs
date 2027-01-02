@@ -59,7 +59,9 @@ impl Gallery{
             }
             x+=w+5.;
         }
-        if self.refreshing||self.loading_album||self.applying{
+        if control(ui,rect(x,7.,86.,36.),"motion","Live","Playlists",3){self.dialog=Some(Dialog::Discover);}
+        x+=91.;
+        if a.width()>1030. && (self.refreshing||self.loading_album||self.applying){
             let message=if self.applying{"Applying…"}else if self.loading_album{"Opening folder…"}else{"Refreshing…"};
             text(p,rect(x+12.,8.,160.,34.),message,14.,MUTED);
         }
@@ -271,6 +273,7 @@ impl Gallery{
         }
     }
     fn frame_panel(&mut self,ui:&mut Ui) {
+        if ui.button("Browse live wallpapers…").clicked(){ self.dialog=Some(Dialog::Discover); }
         ui.label("Use frame-rust 3.9.1. Only select a trusted installation. Playback stops when All Wallpaper closes.");
         ui.add_space(6.);
         let live=&mut self.live;
@@ -326,6 +329,7 @@ impl Gallery{
             Dialog::Lists=>("Playlists",345.),
             Dialog::Add=>("Add to or remove from a playlist",345.),
             Dialog::Settings=>("Settings",427.),
+            Dialog::Discover=>("Live wallpapers",680.),
             Dialog::Live=>("Live wallpapers · frame-rust",435.),
             Dialog::Filter=>("Filter by format",240.),
             Dialog::Sort=>("Sort wallpapers",240.),
@@ -370,6 +374,7 @@ impl Gallery{
                         });
                         if let Some(folder)=picked{self.open(folder);}
                     }
+                    Dialog::Discover=>self.motion_panel(ui),
                     Dialog::Live=>self.frame_panel(ui),
                     Dialog::Settings=>{
                         if ui.button("Live wallpapers…").clicked(){self.dialog=Some(Dialog::Live);}

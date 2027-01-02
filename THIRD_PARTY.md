@@ -6,6 +6,14 @@ The MIT license in [LICENSE](LICENSE) covers the original All Wallpaper code and
 
 The bundled catalog contains file paths, titles and sizes. The gallery requests images from GitHub as you browse. The artwork belongs to its respective creators. Review the source project and the individual image terms before redistributing artwork, including in publications or commercial projects.
 
+## Motion catalog
+
+The six original silent loops under `motion/` and their previews are included under this project's MIT license. They contain no third-party footage or audio.
+
+The lunar preview consists of sampled frames from [Moon Phases Loop](https://science.nasa.gov/svs/moon-phases-loop/), NASA Goddard Space Flight Center / Scientific Visualization Studio, visualization by Ernie Wright. The full MP4 is fetched directly from NASA only on request. NASA material is not covered by this project's MIT license. See [NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). No endorsement by NASA is implied.
+
+Frame is a separate optional application. External catalog links do not convey rights to their contents.
+
 ## Python Edition
 
 - CPython 3.12 is distributed under the PSF License and accompanying terms. [Source releases](https://www.python.org/downloads/source/)
@@ -16,7 +24,7 @@ You may replace the Qt libraries with compatible modified versions and reverse e
 
 ## Rust Edition
 
-The Rust client uses eframe and egui, image, ureq, rustls, serde, url, dirs and rfd. The application source is MIT licensed. Each crate retains its own license. See the dependency versions in `native/rust/Cargo.lock` and the Rust notices archive attached to the release.
+The Rust client uses eframe and egui, image, ureq, rustls, serde, url, dirs, ring and rfd. The application source is MIT licensed. Each crate retains its own license. See the dependency versions in `native/rust/Cargo.lock` and the Rust notices archive attached to the release.
 
 ## Packaging
 

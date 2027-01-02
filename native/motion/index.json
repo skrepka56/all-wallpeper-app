@@ -1,0 +1,58 @@
+[
+  {
+    "id": "horizon",
+    "title": "Sunset ridge",
+    "provider": "All Wallpaper",
+    "seconds": 6.0,
+    "size": 347344,
+    "sha256": "2932c1a35c2d3214d8e16a68b06025e709b30498aaaa15ac6278dbc8d7ec4c21"
+  },
+  {
+    "id": "borealis",
+    "title": "Polar night",
+    "provider": "All Wallpaper",
+    "seconds": 6.0,
+    "size": 405032,
+    "sha256": "26d65dac082b1cf4400f6b27950affdbefd9080b2ba61c4524ec347773c334fc"
+  },
+  {
+    "id": "orbit",
+    "title": "Orbital dawn",
+    "provider": "All Wallpaper",
+    "seconds": 6.0,
+    "size": 323942,
+    "sha256": "aa8fa6ae2ff125b73e9ab9307728dba3c0a93ac7e69ff31fd59540f6f4f902a3"
+  },
+  {
+    "id": "swell",
+    "title": "Tidal drift",
+    "provider": "All Wallpaper",
+    "seconds": 6.0,
+    "size": 570587,
+    "sha256": "aeaa4a2d2b8bf068506717997d1ac74c5d4a0325e103f822507223cf84fd29d0"
+  },
+  {
+    "id": "lanterns",
+    "title": "Lantern festival",
+    "provider": "All Wallpaper",
+    "seconds": 6.0,
+    "size": 484087,
+    "sha256": "afba6bae969934dc24ef05a956f25e2dbc56bb5f9f7149c220d0eb746f868acf"
+  },
+  {
+    "id": "ribbon",
+    "title": "Silk current",
+    "provider": "All Wallpaper",
+    "seconds": 6.0,
+    "size": 508395,
+    "sha256": "9464b278605fbc5043b1c4eb337add907eae5471932a3bf3a4b2d82ae21f1ffa"
+  },
+  {
+    "id": "moon",
+    "title": "Moon Phases Loop",
+    "provider": "NASA GSFC / Ernie Wright",
+    "seconds": 7.87,
+    "size": 3531801,
+    "sha256": "e93f39b62e5d306a87b2a3ce3a6760d3246c52d875c17ffdbee68da6510acdf1"
+  }
+]

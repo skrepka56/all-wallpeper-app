@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 )
 from install import apply
 import frame_live
+import motion
 
 
 BASE = Path(__file__).resolve().parent
@@ -39,7 +40,7 @@ API = "https://api.github.com/repos/skrepka56/all-wallpaper/git/trees/"
 RAW = "https://raw.githubusercontent.com/skrepka56/all-wallpaper/main/"
 MIB = 1024 * 1024
 MAX_IMAGE = 40 * MIB
-VERSION = "2.1.0"
+VERSION = "2.2.0"
 SIZES = ((5, 4), (4, 3), (3, 3), (2, 2))
 ACCENT = "#69ccfa"
 CENTER = Qt.AlignmentFlag.AlignCenter
@@ -628,6 +629,7 @@ class Gallery(QWidget):
             tab.setCheckable(True)
             self.tabs.append(tab)
             nav.addWidget(tab)
+        nav.addWidget(button("Live", self.discover, "tab"))
         nav.addStretch()
         nav.addWidget(action_button("Import", "import", self.import_files, "tab"))
         nav.addWidget(action_button("Settings", "settings", self.settings, "tab"))
@@ -844,9 +846,13 @@ class Gallery(QWidget):
         if self.offline and kind != "probe":
             return
         request = QNetworkRequest(QUrl(url))
-        request.setRawHeader(b"User-Agent", b"AllWallpaper/2.1.0")
+        request.setRawHeader(b"User-Agent", b"AllWallpaper/2.2.0")
         request.setTransferTimeout(30000)
-        if kind in ("image", "original"):
+        if kind == "motion":
+            request.setAttribute(QNetworkRequest.Attribute.RedirectPolicyAttribute,
+                                 QNetworkRequest.RedirectPolicy.ManualRedirectPolicy)
+            request.setAttribute(QNetworkRequest.Attribute.CacheSaveControlAttribute, False)
+        elif kind in ("image", "original"):
             request.setAttribute(QNetworkRequest.Attribute.CacheLoadControlAttribute,
                                  QNetworkRequest.CacheLoadControl.PreferNetwork)
         else:
@@ -865,7 +871,14 @@ class Gallery(QWidget):
         def finished():
             self.requests.pop(reply, None)
             reply.deleteLater()
-            if len(data) > limit:
+            if kind == "motion":
+                data.extend(bytes(reply.readAll()))
+                if (len(data) > limit or reply.error() != QNetworkReply.NetworkError.NoError
+                        or reply.attribute(QNetworkRequest.Attribute.HttpStatusCodeAttribute) != 200):
+                    done(None, "Video download failed. Check the connection and retry.")
+                else:
+                    done(bytes(data), "")
+            elif len(data) > limit:
                 done(None, "GitHub response exceeds the size limit.")
             elif reply.error() == QNetworkReply.NetworkError.OperationCanceledError:
                 return
@@ -1295,6 +1308,16 @@ class Gallery(QWidget):
                 self.change_folder(preserve=True)
         menu.deleteLater()
 
+    def discover(self):
+        if not hasattr(self, "motion_library"):
+            self.motion_library = motion.Library(self, CATALOG.parent / "motion", RAW)
+        dlg = self.motion_library
+        dlg.refresh()
+        if dlg.pause.text() == "Pause preview":
+            dlg.timer.start()
+        dlg.exec()
+        dlg.timer.stop()
+
     def live_settings(self):
         if self.offline:
             return
@@ -1526,6 +1549,13 @@ def smoke_test(app, window):
         {"type": "blob", "path": "../unsafe.png", "size": 1},
         {"type": "blob", "path": "oversized.jpg", "size": MAX_IMAGE + 1},
     ]}) == [["art/a b/sun.PNG", 12345, ""]]
+    library = motion.Library(window, CATALOG.parent / "motion", RAW)
+    for index in range(len(library.items)):
+        library.list.setCurrentRow(index)
+        assert library.sheet.size() == QSize(1536, 576)
+        assert not library.preview.pixmap().isNull()
+        assert not library.apply.isEnabled()
+    library.timer.stop()
     assert not window.requests
     assert window.title.y() >= window.picture.geometry().bottom()
     new = [["nested/coast.png", 1100, "Coast"], ["Beach.jpg", 1100, ""]]

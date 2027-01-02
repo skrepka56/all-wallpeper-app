@@ -1,6 +1,12 @@
-## All Wallpaper 2.1.0
+## All Wallpaper 2.2.0
 
-### Optional live wallpapers for Windows and Linux
+### Download live wallpapers in the app
+
+On Windows or Linux, open **Live** in the top bar of either desktop edition. Select one of seven animated previews, then choose **Download MP4**. Six original scenes and [NASA’s Moon Phases Loop](https://science.nasa.gov/svs/moon-phases-loop/) (NASA GSFC / Ernie Wright) are available in silent Full HD. Previews work offline. Downloads use size and SHA-256 checks. No Frame installation is needed for either step.
+
+Choose **Apply** after download to play the verified copy via Frame. **Player settings** lets you locate the worker or stop playback. Other source links open external websites; their content is not bundled.
+
+### Optional player for Windows and Linux
 
 Open **Settings → Live wallpapers** in the Python or Rust edition. Install [Frame 3.9.1](https://github.com/aliumutidiz/frame-rust/releases/tag/v3.9.1) separately. All Wallpaper does not download or bundle it. Static wallpapers still work without a player.
 
@@ -8,7 +14,7 @@ Open **Settings → Live wallpapers** in the Python or Rust edition. Install [Fr
 - Choose video scaling and sound. Use **Stop playback** to stop the player started by All Wallpaper. The separate Frame manager controls its own sessions.
 - On Linux, check [Wayland and desktop requirements](https://github.com/aliumutidiz/frame-rust/blob/v3.9.1/docs/linux/USER_GUIDE.md). On Windows, verify Frame separately: its 3.9.1 binaries are unsigned.
 
-Playback depends on the external player, codecs and desktop setup. Read the [setup instructions](https://github.com/skrepka56/all-wallpaper-app/blob/v2.1.0/README.md#live-wallpapers-optional-desktop) before testing. No live playback was added to Android, iOS or the web edition.
+Playback depends on the external player, codecs and desktop setup. Read the [setup instructions](https://github.com/skrepka56/all-wallpaper-app/blob/v2.2.0/README.md#live-wallpapers-optional-desktop) before testing. No live playback was added to Android, iOS or the web edition.
 
 The Android package and signing certificate, desktop application IDs and local preference keys stay the same. Install the matching edition over your existing copy. Earlier releases retain their original filenames and signatures.
 
@@ -30,6 +36,6 @@ Use **Browse** to explore collections. Preview is a simulation inside the app. Y
 
 ## Verification
 
-Every listed package, the catalog tools, Rust dependency notices and checksum list have detached OpenPGP signatures. See [verification instructions](https://github.com/skrepka56/all-wallpaper-app/blob/v2.1.0/native/SECURITY.md). The Windows builds have no Authenticode publisher certificate. Browsers and operating systems may still warn about downloaded files.
+Every listed package, the catalog tools, Rust dependency notices and checksum list have detached OpenPGP signatures. See [verification instructions](https://github.com/skrepka56/all-wallpaper-app/blob/v2.2.0/native/SECURITY.md). The Windows builds have no Authenticode publisher certificate. Browsers and operating systems may still warn about downloaded files.
 
 The app code is MIT licensed. Wallpaper rights remain with the creators.

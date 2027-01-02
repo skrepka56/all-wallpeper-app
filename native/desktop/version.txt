@@ -1,16 +1,16 @@
 VSVersionInfo(
  ffi=FixedFileInfo(
-   filevers=(2, 1, 0, 0), prodvers=(2, 1, 0, 0),
+   filevers=(2, 2, 0, 0), prodvers=(2, 2, 0, 0),
    mask=0x3f, flags=0, OS=0x40004, fileType=1, subtype=0, date=(0,0)),
  kids=[
    StringFileInfo([StringTable('040904B0', [
      StringStruct('CompanyName', 'All Wallpaper Project'),
      StringStruct('FileDescription', 'All Wallpaper – Python Edition'),
-     StringStruct('FileVersion', '2.1.0.0'),
+     StringStruct('FileVersion', '2.2.0.0'),
      StringStruct('InternalName', 'All-Wallpaper'),
      StringStruct('OriginalFilename', 'All-Wallpaper-Python-Windows-x64-Portable.exe'),
      StringStruct('ProductName', 'All Wallpaper Python Edition'),
-     StringStruct('ProductVersion', '2.1.0')
+     StringStruct('ProductVersion', '2.2.0')
    ])]),
    VarFileInfo([VarStruct('Translation', [1033, 1200])])
  ])

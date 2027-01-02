@@ -75,7 +75,7 @@ fn parse_folder(folder: &Folder, bytes: &[u8]) -> Result<Vec<Photo>,String> {
 pub fn network() -> ureq::Agent {
     ureq::AgentBuilder::new().timeout_connect(Duration::from_secs(10))
         .timeout(Duration::from_secs(40)).redirects(0)
-        .user_agent("All-Wallpaper-Rust/2.1.0").build()
+        .user_agent("All-Wallpaper-Rust/2.2.0").build()
 }
 fn remote(agent: &ureq::Agent, url: &str, max: usize) -> Result<Vec<u8>,String> {
     let response = agent.get(url).call().map_err(|e| match e {
