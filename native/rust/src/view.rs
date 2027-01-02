@@ -270,6 +270,53 @@ impl Gallery{
             self.dialog=None;
         }
     }
+    fn frame_panel(&mut self,ui:&mut Ui) {
+        ui.label("Use frame-rust 3.9.1. Only select a trusted installation. Playback stops when All Wallpaper closes.");
+        ui.add_space(6.);
+        let live=&mut self.live;
+        ui.label(live.path.as_ref().map(|p|p.display().to_string()).unwrap_or_else(||"Worker not found.".into()));
+        if ui.button(format!("Locate {}…",frame_live::WORKER)).clicked(){
+            if let Some(path)=rfd::FileDialog::new().set_title("Select trusted frame-tools").pick_file(){
+                if let Err(e)=live.locate(path){live.status=e;}
+            }
+        }
+        ui.separator();
+        ui.horizontal(|ui|{
+            for (i,name) in ["Fill","Fit","Stretch","Center"].iter().enumerate(){
+                ui.selectable_value(&mut live.scale,i,*name);
+            }
+            ui.checkbox(&mut live.sound,"Play audio");
+        });
+        ui.add_space(6.);
+        ui.add_enabled_ui(!self.test && !self.applying,|ui|{
+            if ui.button("Play local video or image…").clicked(){
+                if let Some(file)=rfd::FileDialog::new().add_filter("Media",frame_live::MEDIA).pick_file(){
+                    if let Err(e)=live.start(&file){live.status=e;}
+                }
+            }
+            if ui.add_enabled(self.original.is_some(),egui::Button::new("Play selected wallpaper")).clicked(){
+                if let Some(image)=self.original.as_ref(){
+                    let ext=match image::guess_format(&image.raw){
+                        Ok(image::ImageFormat::Png)=>"png",Ok(image::ImageFormat::WebP)=>"webp",_=>"jpg"
+                    };
+                    if let Err(e)=live.selected(&catalog::folder().join("Wallpapers"),&image.raw,ext){live.status=e;}
+                }
+            }
+            if ui.button("Play trusted scene or Live2D model…").clicked(){
+                if let Some(file)=rfd::FileDialog::new().add_filter("Scene or Live2D", &["pkg","json"]).pick_file(){
+                    if let Err(e)=live.start(&file){live.status=e;}
+                }
+            }
+            if ui.button("Stop playback").clicked(){
+                if let Err(e)=live.stop(){live.status=e.to_string();}
+            }
+            ui.separator();
+            if ui.button("Open Frame manager · scenes and more").clicked(){
+                if let Err(e)=live.open_manager(){live.status=e;}
+            }
+        });
+        ui.label(&live.status);
+    }
     fn popup(&mut self,ctx:&Context,dialog:Dialog){
         let mut open=true;
         let (title,width)=match dialog{
@@ -279,6 +326,7 @@ impl Gallery{
             Dialog::Lists=>("Playlists",345.),
             Dialog::Add=>("Add to or remove from a playlist",345.),
             Dialog::Settings=>("Settings",427.),
+            Dialog::Live=>("Live wallpapers · frame-rust",435.),
             Dialog::Filter=>("Filter by format",240.),
             Dialog::Sort=>("Sort wallpapers",240.),
             Dialog::Placement=>("Wallpaper placement",260.),
@@ -322,7 +370,10 @@ impl Gallery{
                         });
                         if let Some(folder)=picked{self.open(folder);}
                     }
+                    Dialog::Live=>self.frame_panel(ui),
                     Dialog::Settings=>{
+                        if ui.button("Live wallpapers…").clicked(){self.dialog=Some(Dialog::Live);}
+                        ui.separator();
                         ui.heading(TITLE);
                         ui.label(format!("Version {}  •  MIT",env!("CARGO_PKG_VERSION")));
                         ui.separator();

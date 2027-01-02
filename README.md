@@ -4,7 +4,7 @@
 
 Browse a wallpaper collection, try an image on your screen and keep the one you like.
 
-[Download](#download) · [Wallpaper library](https://github.com/skrepka56/all-wallpaper) · [Latest release](https://github.com/skrepka56/all-wallpaper-app/releases/latest) · [Verify files](native/SECURITY.md)
+[Download](#download) · [Live wallpapers](#live-wallpapers-optional-desktop) · [Wallpaper library](https://github.com/skrepka56/all-wallpaper) · [Latest release](https://github.com/skrepka56/all-wallpaper-app/releases/latest) · [Verify files](native/SECURITY.md)
 
 </div>
 
@@ -30,6 +30,17 @@ Both desktop editions work independently. **Rust Edition** uses egui and has a s
 - **iPhone and iPad** · [Developer builds](native/ios/README.md) include a Simulator archive and an unsigned device build. Sign the device build with Apple credentials before installing it. Export to Photos and choose the wallpaper in Settings.
 
 Each release includes [SHA-256 checksums](https://github.com/skrepka56/all-wallpaper-app/releases/latest/download/SHA256SUMS.txt) and detached OpenPGP signatures. Windows builds do not have an Authenticode publisher certificate. See [how to verify a download](native/SECURITY.md) before installing.
+
+## Live wallpapers (optional, desktop)
+
+Both desktop editions can use [frame-rust 3.9.1](https://github.com/aliumutidiz/frame-rust/releases/tag/v3.9.1) as a separate player. Static wallpapers, browsing and playlists still work without it. The existing Portable, Setup, AppImage and DEB packages do not bundle Frame or install it for you.
+
+1. Install the official Frame release or unpack its full Windows portable package. Keep its companion files intact. On Linux, follow the [desktop-specific setup](https://github.com/aliumutidiz/frame-rust/blob/v3.9.1/docs/linux/USER_GUIDE.md); Frame needs Wayland. Enable the Frame extension on GNOME. Plasma 6 requires the experimental Frame wallpaper plugin. Hyprland uses experimental layer-shell support. X11 playback is not verified. On Windows, the separate Frame 3.9.1 packages are [unsigned](https://github.com/aliumutidiz/frame-rust/blob/v3.9.1/README.md); verify the download before use.
+2. Open **Settings → Live wallpapers**. If the worker is not detected, use **Locate**. Choose only a trusted installation. Windows defaults to `%LOCALAPPDATA%\Programs\frame-rust\bin\frame-tools.exe`; Linux defaults to `/usr/bin/frame-tools`. A custom path lasts for the session.
+3. Use **Play selected wallpaper** for a loaded gallery image, **Play local video or image** for media (including GIF, MP4 and WebM), or **Play trusted scene or Live2D model** for a local `.pkg` or `.model3.json` with its supporting files. Scenes can contain scripts. Never open untrusted projects. Format and codec support depend on Frame. Video scaling: fill, fit, stretch or center. Video and scene audio are muted until enabled. Selecting a still does not animate it.
+4. **Stop playback**, apply a static wallpaper, or exit All Wallpaper to end this session's player. Start a different file to replace it. **Open Frame manager** opens the separate program for advanced features such as per-monitor configuration and web wallpapers. It manages its own playback and lifetime. Stop one player before using the other.
+
+No automatic startup or remote executable downloads. The gallery does not pass downloaded archives, URLs, web pages or executables to the worker. Live playback is a desktop-only feature.
 
 ## Pick a wallpaper
 

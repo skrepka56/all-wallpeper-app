@@ -23,11 +23,12 @@ from PySide6.QtNetwork import (
     QNetworkAccessManager, QNetworkDiskCache, QNetworkReply, QNetworkRequest,
 )
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
+    QApplication, QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QLineEdit, QMessageBox, QPushButton, QSizePolicy, QSpinBox,
     QStackedWidget, QDialog, QInputDialog, QFileDialog, QMenu, QVBoxLayout, QWidget,
 )
 from install import apply
+import frame_live
 
 
 BASE = Path(__file__).resolve().parent
@@ -38,7 +39,7 @@ API = "https://api.github.com/repos/skrepka56/all-wallpaper/git/trees/"
 RAW = "https://raw.githubusercontent.com/skrepka56/all-wallpaper/main/"
 MIB = 1024 * 1024
 MAX_IMAGE = 40 * MIB
-VERSION = "2.0.1"
+VERSION = "2.1.0"
 SIZES = ((5, 4), (4, 3), (3, 3), (2, 2))
 ACCENT = "#69ccfa"
 CENTER = Qt.AlignmentFlag.AlignCenter
@@ -567,6 +568,12 @@ class Gallery(QWidget):
     def __init__(self, offline=False):
         super().__init__()
         self.offline = offline
+        self.live = frame_live.Session()
+        self.live_status = None
+        self.live_timer = QTimer(self)
+        self.live_timer.timeout.connect(self.poll_live)
+        self.live_timer.start(1000)
+        QApplication.instance().aboutToQuit.connect(self.live.stop)
         self.setWindowTitle(f"All Wallpaper   ·   Python Edition {VERSION}")
         self.setMinimumSize(920, 570)
         self.resize(1380, 665)
@@ -837,7 +844,7 @@ class Gallery(QWidget):
         if self.offline and kind != "probe":
             return
         request = QNetworkRequest(QUrl(url))
-        request.setRawHeader(b"User-Agent", b"AllWallpaper/2.0.1")
+        request.setRawHeader(b"User-Agent", b"AllWallpaper/2.1.0")
         request.setTransferTimeout(30000)
         if kind in ("image", "original"):
             request.setAttribute(QNetworkRequest.Attribute.CacheLoadControlAttribute,
@@ -1288,14 +1295,111 @@ class Gallery(QWidget):
                 self.change_folder(preserve=True)
         menu.deleteLater()
 
+    def live_settings(self):
+        if self.offline:
+            return
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Live wallpapers · frame-rust")
+        dlg.setMinimumWidth(420)
+        box = QVBoxLayout(dlg)
+        box.setSpacing(10)
+        info = QLabel("Use an installed copy of frame-rust 3.9.1. Only choose a trusted worker. "
+                      "Playback stops when you close All Wallpaper.")
+        info.setWordWrap(True)
+        box.addWidget(info)
+        location = QLabel()
+        location.setTextFormat(Qt.TextFormat.PlainText)
+        location.setWordWrap(True)
+        box.addWidget(location)
+        layout = QComboBox()
+        layout.addItems(["Fill", "Fit", "Stretch", "Center"])
+        layout.setCurrentIndex([0, 1, 3][self.fit_mode.currentIndex()])
+        sound = QCheckBox("Play audio for video and scenes")
+        message = QLabel()
+        message.setWordWrap(True)
+        message.setTextFormat(Qt.TextFormat.PlainText)
+
+        def refresh():
+            location.setText(str(self.live.tool or "Worker not found. Locate " + frame_live.WORKER))
+
+        def locate():
+            selected, _ = QFileDialog.getOpenFileName(dlg, "Locate trusted frame-tools", "",
+                                                       f"Frame worker ({frame_live.WORKER})")
+            if selected:
+                try:
+                    self.live.tool = frame_live.application(Path(selected))
+                    refresh()
+                    message.clear()
+                except (OSError, ValueError, RuntimeError) as error:
+                    message.setText(str(error))
+
+        def act(kind):
+            try:
+                if kind == "stop":
+                    self.live.stop()
+                    message.setText("Playback stopped.")
+                    return
+                if kind == "manager":
+                    self.live.open_manager()
+                    message.setText("Frame manager runs separately.")
+                    return
+                if kind in ("file", "scene"):
+                    patterns = " ".join("*." + ext for ext in frame_live.MEDIA)
+                    label = "Choose a trusted local scene or model" if kind == "scene" else "Choose local media"
+                    types = "Scene or Live2D (*.pkg *.model3.json)" if kind == "scene" else f"Images and video ({patterns})"
+                    selected, _ = QFileDialog.getOpenFileName(dlg, label, "", types)
+                    if not selected:
+                        return
+                    path = Path(selected)
+                    self.live.start(path, frame_live.SCALES[layout.currentIndex()], sound.isChecked())
+                else:
+                    self.live.selected(self.picture.image, frame_live.SCALES[layout.currentIndex()], sound.isChecked())
+                message.setText("Started. Use Stop to return to the desktop.")
+            except (OSError, ValueError, RuntimeError, frame_live.subprocess.TimeoutExpired) as error:
+                message.setText(str(error))
+
+        refresh()
+        box.addWidget(button("Locate " + frame_live.WORKER + "…", locate))
+        box.addWidget(layout)
+        box.addWidget(sound)
+        local = button("Play local video or image…", lambda: act("file"), "apply")
+        current = button("Play selected wallpaper", lambda: act("current"))
+        current.setEnabled(self.install.isEnabled() and not self.picture.image.isNull())
+        box.addWidget(local)
+        box.addWidget(current)
+        box.addWidget(button("Play trusted scene or Live2D model…", lambda: act("scene")))
+        box.addWidget(button("Stop playback", lambda: act("stop")))
+        box.addWidget(button("Open Frame manager · scenes and more", lambda: act("manager")))
+        box.addWidget(message)
+        box.addWidget(button("Close", dlg.accept))
+        self.live_status = message
+        dlg.exec()
+        self.live_status = None
+        dlg.deleteLater()
+
+    def poll_live(self):
+        child = self.live.child
+        if child is not None and child.poll() is not None:
+            self.live.stop()
+            note = ("Frame stopped." if child.returncode == 0 else
+                    f"Frame exited ({child.returncode}). Check the media and desktop support.")
+            self.notice(note)
+            if self.live_status is not None:
+                self.live_status.setText(note)
+
     def settings(self):
         menu = QMenu(self)
+        live = menu.addAction("Live wallpapers…")
+        live.setEnabled(not self.offline)
+        menu.addSeparator()
         reset = menu.addAction("Reset layout and filters")
         clear = menu.addAction("Clear cached images")
         forget = menu.addAction("Remove imported files from library")
         forget.setEnabled(bool(self.imported))
         choice = menu.exec(self.sender().mapToGlobal(self.sender().rect().bottomLeft()))
-        if choice == clear:
+        if choice == live:
+            self.live_settings()
+        elif choice == clear:
             if self.network.cache() is not None:
                 self.network.cache().clear()
             self.thumb_cache.clear()
@@ -1363,6 +1467,7 @@ class Gallery(QWidget):
             if not file.open(WRITE) or not wallpaper.save(file, "PNG") or not file.commit():
                 raise OSError("Could not save the wallpaper. Check available disk space.")
             apply(path)
+            self.live.stop()
         except (RuntimeError, OSError, ValueError) as exc:
             self.notice("Could not set wallpaper. " + str(exc)[:200])
         else:

@@ -1,6 +1,14 @@
-## All Wallpaper 2.0.1
+## All Wallpaper 2.1.0
 
-The [wallpaper library](https://github.com/skrepka56/all-wallpaper) and [app](https://github.com/skrepka56/all-wallpaper-app) have moved to their correctly spelled GitHub addresses. Update to 2.0.1 to use the new catalog and image links directly. Earlier clients may fail to open albums if they do not follow redirects.
+### Optional live wallpapers for Windows and Linux
+
+Open **Settings → Live wallpapers** in the Python or Rust edition. Install [Frame 3.9.1](https://github.com/aliumutidiz/frame-rust/releases/tag/v3.9.1) separately. All Wallpaper does not download or bundle it. Static wallpapers still work without a player.
+
+- Play a local video, GIF or image, or open a trusted scene (.pkg) or Live2D model (.model3.json). A still image stays still.
+- Choose video scaling and sound. Use **Stop playback** to stop the player started by All Wallpaper. The separate Frame manager controls its own sessions.
+- On Linux, check [Wayland and desktop requirements](https://github.com/aliumutidiz/frame-rust/blob/v3.9.1/docs/linux/USER_GUIDE.md). On Windows, verify Frame separately: its 3.9.1 binaries are unsigned.
+
+Playback depends on the external player, codecs and desktop setup. Read the [setup instructions](https://github.com/skrepka56/all-wallpaper-app/blob/v2.1.0/README.md#live-wallpapers-optional-desktop) before testing. No live playback was added to Android, iOS or the web edition.
 
 The Android package and signing certificate, desktop application IDs and local preference keys stay the same. Install the matching edition over your existing copy. Earlier releases retain their original filenames and signatures.
 
@@ -22,6 +30,6 @@ Use **Browse** to explore collections. Preview is a simulation inside the app. Y
 
 ## Verification
 
-Every listed package, the catalog tools, Rust dependency notices and checksum list have detached OpenPGP signatures. See [verification instructions](https://github.com/skrepka56/all-wallpaper-app/blob/v2.0.1/native/SECURITY.md). The Windows builds have no Authenticode publisher certificate. Browsers and operating systems may still warn about downloaded files.
+Every listed package, the catalog tools, Rust dependency notices and checksum list have detached OpenPGP signatures. See [verification instructions](https://github.com/skrepka56/all-wallpaper-app/blob/v2.1.0/native/SECURITY.md). The Windows builds have no Authenticode publisher certificate. Browsers and operating systems may still warn about downloaded files.
 
 The app code is MIT licensed. Wallpaper rights remain with the creators.

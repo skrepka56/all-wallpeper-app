@@ -60,7 +60,7 @@ final class Catalog {
         c.setReadTimeout(22000);
         if (address.endsWith("/catalog.json") || address.equals(API + "main"))
             c.setRequestProperty("Cache-Control", "no-cache");
-        c.setRequestProperty("User-Agent", "All-Wallpaper-Android/2.0.1");
+        c.setRequestProperty("User-Agent", "All-Wallpaper-Android/2.1.0");
         try {
             int status = c.getResponseCode();
             if (status == 403 || status == 429) throw new IOException("GitHub request limit reached. Please try again later.");

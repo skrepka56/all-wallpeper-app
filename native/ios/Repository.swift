@@ -75,7 +75,7 @@ actor Repository {
         config.httpMaximumConnectionsPerHost = 4
         config.timeoutIntervalForRequest = 18
         config.timeoutIntervalForResource = 90
-        config.httpAdditionalHeaders = ["User-Agent": "All-Wallpaper-iOS/2.0.1"]
+        config.httpAdditionalHeaders = ["User-Agent": "All-Wallpaper-iOS/2.1.0"]
         config.urlCache = URLCache(memoryCapacity: 6 * 1024 * 1024, diskCapacity: 80 * 1024 * 1024, diskPath: nil)
         session = URLSession(configuration: config)
         thumbnails.totalCostLimit = 32 * 1024 * 1024

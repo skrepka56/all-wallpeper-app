@@ -2,6 +2,7 @@
 
 mod catalog;
 mod install;
+mod frame_live;
 mod theme;
 mod view;
 
@@ -24,7 +25,7 @@ const TYPES:[&str;6]=["All formats","JPEG","PNG","WebP","Under 1 MiB","Local fil
 const PLACEMENTS:[&str;3]=["Fill","Fit","Original"];
 const PAGE_CACHE:usize=64;
 #[derive(PartialEq,Eq,Clone,Copy)]
-enum Dialog { Albums,Settings,Filter,Sort,Placement,Confirm,Lists,Add,Delete }
+enum Dialog { Albums,Settings,Live,Filter,Sort,Placement,Confirm,Lists,Add,Delete }
 enum Message {
     Catalog(Result<Catalog,String>),
     Album(Folder,Result<Vec<Photo>,String>),
@@ -35,6 +36,7 @@ enum Message {
 }
 struct Original { path:String,raw:Arc<Vec<u8>>,texture:TextureHandle,size:(u32,u32) }
 struct Gallery {
+    live:frame_live::Session,
     ctx:Context, agent:ureq::Agent, tx:Sender<Message>,rx:Receiver<Message>,
     cat:Catalog, state:State,tab:usize,album:Option<Folder>,album_photos:Vec<Photo>,
     filter:usize,sort:usize,query:String,album_query:String,page:usize,filtered:Vec<Photo>,
@@ -58,6 +60,7 @@ impl Gallery {
         theme::init(ctx);
         let (tx,rx)=channel();
         let mut ui=Self{
+            live:frame_live::Session::new(),
             ctx:ctx.clone(),agent:catalog::network(),tx,rx,
             cat:catalog::parse(BUNDLED).expect("bundled catalog"),
             state:if test {State{scale:1,..Default::default()}} else {State::read()},
@@ -218,6 +221,10 @@ impl Gallery {
                 }
                 Message::Applied(r)=>{
                     self.applying=false;
+                    if r.is_ok() && self.live.stop().is_err(){
+                        self.notify("Wallpaper set, but could not stop Frame.");
+                        continue;
+                    }
                     self.notify(r.err().unwrap_or_else(||"Wallpaper set".into()));
                 }
                 Message::Imported(v)=>self.add(v),
@@ -258,6 +265,7 @@ impl Gallery {
 impl eframe::App for Gallery {
     fn update(&mut self,ctx:&Context,_frame:&mut eframe::Frame){
         self.process();
+        if self.live.poll(){ctx.request_repaint_after(Duration::from_secs(1));}
         self.render(ctx);
         if self.test{
             if let Some(image)=ctx.input(|i|i.events.iter().find_map(|e|match e{
@@ -307,6 +315,15 @@ mod tests{
     use super::*;
     #[test]
     fn gallery_frames(){smoke_test();}
+    #[test]
+    fn live_panel_renders_offline(){
+        let ctx=Context::default();
+        let mut app=Gallery::new(&ctx,true,true);
+        app.dialog=Some(Dialog::Live);
+        let out=ctx.run(RawInput::default(),|ctx|app.render(ctx));
+        assert!(!out.shapes.is_empty());
+        assert!(!app.live.poll());
+    }
     #[test]
     fn large_originals_and_lists(){
         let mut ui=Gallery::new(&Context::default(),true,true);
