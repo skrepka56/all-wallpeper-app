@@ -43,7 +43,7 @@ Each release includes [SHA-256 checksums](https://github.com/skrepka56/all-wallp
 </p>
 
 <details>
-<summary>More desktop screenshots</summary>
+<summary>Compare the desktop editions and the web gallery</summary>
 
 ### Windows · Python Edition
 
@@ -52,6 +52,10 @@ Each release includes [SHA-256 checksums](https://github.com/skrepka56/all-wallp
 ### Linux · Rust Edition
 
 ![Rust gallery](docs/screenshots/rust.jpg)
+
+### Web Edition
+
+![Web gallery in Chrome](docs/screenshots/web.jpg)
 
 </details>
 
